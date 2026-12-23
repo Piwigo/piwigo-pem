@@ -237,6 +237,7 @@ $lang['Newest to oldest'] = 'Newest to oldest';
 $lang['Oldest to Newest'] = 'Oldest to Newest';
 $lang['A to Z'] = 'A to Z';
 $lang['Z to A'] = 'Z to A';
+$lang['Relevance'] = 'Relevance';
 $lang['Compatible version of Piwigo'] = 'Compatible version of Piwigo';
 $lang['Loading...'] = 'Loading...';
 $lang['Sorry, this extension doesn\'t exist.'] = 'Sorry, this extension doesn\'t exist.';

@@ -911,12 +911,12 @@ SELECT id_revision, id_language, code, name
  * find extensions matching the search string
  *
  * search is performed on 
- *   extension name (100 points), 
+ *   extension name (100 points, always ranked before other matches),
  *   tags (8 pts),
  *   author name (8pts), 
  *   description (6 pts), 
  *   revision note (4 pts)
- * one point is removed every month of antiquity
+ * one point is removed every 30 weeks of antiquity
  */
 function get_extension_ids_for_search($search) {
   global $conf;
@@ -938,9 +938,17 @@ function get_extension_ids_for_search($search) {
         array_keys($replace_by),
         array_values($replace_by),
         $search
-        )
+        ),
+      -1,
+      PREG_SPLIT_NO_EMPTY
       )
     );
+
+  // An empty word would match everything
+  if (0 == count($words)) {
+    return $search_result;
+  }
+
   $add_bracked = function (string &$s) {
     $s = "(" . $s . ")";
   };
@@ -963,9 +971,9 @@ SELECT
   $result = query2array($query, null, 'id_extension');
   foreach ($result as $ext_id) {
     if (!empty($search_result[$ext_id])) {
-      $search_result[$ext_id]+= 10;
+      $search_result[$ext_id]+= 100;
     } else {
-      $search_result[$ext_id] = 10;
+      $search_result[$ext_id] = 100;
     }
   }
   
@@ -1096,7 +1104,7 @@ SELECT
     }
   }
   
-  // minor rank by the date of last revision (remove 1 point for every month)
+  // minor rank by the date of last revision (remove 1 point every 30 weeks)
   if (count($search_result)) {
     $time = time();
     $query = '
@@ -1126,12 +1134,13 @@ function get_filtered_extension_ids($filter) {
 
   $filtered_sets = array();
 
-  if (isset($filter['id_version'])) {
-    $filtered_sets['id_version'] = get_extension_ids_for_version($filter['id_version']);
-  }
-
+  // search must be the first set: array_intersect keeps its order (relevance)
   if (isset($filter['search'])) {
     $filtered_sets['search'] = get_extension_ids_for_search($filter['search']);
+  }
+
+  if (isset($filter['id_version'])) {
+    $filtered_sets['id_version'] = get_extension_ids_for_version($filter['id_version']);
   }
 
   if (isset($filter['category_ids'])) {

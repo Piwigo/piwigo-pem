@@ -3,24 +3,27 @@ const queryString = window.location.search
 const urlParams = new URLSearchParams(queryString);
 
 const cid = urlParams.get('cid')
-const page = urlParams.get('page')
+let page = parseInt(urlParams.get('page')) || 1
+
+// A shorter search is ignored
+const SEARCH_MIN_LENGTH = 3;
+// Time without typing (in milliseconds) before the search is sent
+const SEARCH_DELAY = 300;
+
+let search_timeout = null;
+let extension_list_request = null;
 
 jQuery(document).ready(function () {
-  // If change extension category reset filters in storage
-  var storedcid = sessionStorage.getItem("cid");
+  // If change extension category reset filters in storage, before reading them
+  if (sessionStorage.getItem("cid") != cid)
+  {
+    sessionStorage.clear()
+  }
+
   var filter_version = sessionStorage.getItem("filter_version") ? sessionStorage.getItem("filter_version") : null;
   var filter_authors = sessionStorage.getItem("filter_authors") ? sessionStorage.getItem("filter_authors") : null;
   var filter_tags = sessionStorage.getItem("filter_tags") ? sessionStorage.getItem("filter_tags") : null;
-  
-  if(sessionStorage.getItem("filter_search") != null && sessionStorage.getItem("filter_search").length > 2)
-  {
-    var filter_search = sessionStorage.getItem("filter_search") ? sessionStorage.getItem("filter_search") : null;
-  }
-
-  // if we change category page reset filters
-  if(storedcid != cid){
-    sessionStorage.clear()
-  }
+  var filter_search = getSearch();
 
   // Selectize filters
   jQuery('.extension_tag_select').selectize({
@@ -55,13 +58,14 @@ jQuery(document).ready(function () {
     jQuery('.filter_tab').addClass("toggled");
   }
 
-  if(filter_search != null && filter_search.length > 2)
-  {
-    jQuery("#cid-search").val(filter_search).change()
-  }
+  jQuery("#cid-search").val(filter_search)
+
+  toggleRelevanceOption('' != filter_search);
+  jQuery("#sort_order").val(sessionStorage.getItem("sort_by") || ('' != filter_search ? 'relevance' : 'date_desc'));
 
   // Watch for sort order or filter changes
   jQuery("#sort_order").on('change', function () {
+    sessionStorage.setItem("sort_by", jQuery(this).val());
     updatePageParam()
     getExtensionList(cid);
   });
@@ -95,47 +99,70 @@ jQuery(document).ready(function () {
     getExtensionList(cid);
   });
 
-  //For word search 
-  jQuery("#cid-search").on('keyup', function(e) {
-    emptyContent()
-    updatePageParam()
-    // Ajax request to get all extension information from specific category
-    if (jQuery("#cid-search").val().length > 2)
-    {
-      $('.extensions_container').append('\
-      <div class="d-flex justify-content-center">\
-        <div class="spinner-border" role="status"></div>\
-        <span class="sr-only ms-3 align-middle">Loading...</span>\
-      </div>');
-
-      var timeout = null;
-
-      if (timeout) {  
-        clearTimeout(timeout);
-      }
-      timeout = setTimeout(function() {
-        getExtensionList(cid);
-      }, 1000);
-
-    }
-    // if value of input is removed reset page to all extensions
-    if (jQuery("#cid-search").val().length == 0)
-    {
-      getExtensionList(cid);
-    }
-
-    if (e.keyCode == 13) {  
-      e.preventDefault(); 
-    }  
-    var search = jQuery("#cid-search").val();
-    sessionStorage.setItem("filter_search",search);
-
+  // For word search: wait for the user to stop typing before sending the request
+  jQuery("#cid-search").on('input', function () {
+    clearTimeout(search_timeout);
+    search_timeout = setTimeout(applySearch, SEARCH_DELAY);
   });
-  
+
   // Call getExtensionList to populate list of extensions
   getExtensionList(cid);
   sessionStorage.setItem("cid",cid);
 });
+
+// Current search, empty string if there is none
+function getSearch()
+{
+  var search = sessionStorage.getItem("filter_search") || '';
+  return search.length < SEARCH_MIN_LENGTH ? '' : search;
+}
+
+// Called when the user has stopped typing in the search field
+function applySearch()
+{
+  var previous_search = getSearch();
+  sessionStorage.setItem("filter_search", jQuery("#cid-search").val().trim());
+  var search = getSearch();
+
+  if (previous_search == search)
+  {
+    return;
+  }
+
+  updateSortOrder(previous_search, search);
+  updatePageParam();
+  getExtensionList(cid);
+}
+
+// Sorting by relevance only makes sense with a search
+function toggleRelevanceOption(is_available)
+{
+  jQuery("#sort_order option[value='relevance']").prop({
+    disabled: !is_available,
+    hidden: !is_available
+  });
+}
+
+// Sort by relevance when a search starts, get back to the previous order when it is removed.
+// In between, the user is free to select another order.
+function updateSortOrder(previous_search, search)
+{
+  var sort_order = jQuery("#sort_order");
+
+  toggleRelevanceOption('' != search);
+
+  if ('' == previous_search)
+  {
+    sessionStorage.setItem("sort_before_search", sort_order.val());
+    sort_order.val('relevance');
+  }
+  else if ('' == search && (null === sort_order.val() || 'relevance' == sort_order.val()))
+  {
+    sort_order.val(sessionStorage.getItem("sort_before_search") || 'date_desc');
+  }
+
+  sessionStorage.setItem("sort_by", sort_order.val());
+}
 
 // Remove all displayed extensions to avoid having them twice displayed due to page reload
 function emptyContent()
@@ -150,15 +177,29 @@ function emptyContent()
   jQuery('#filtered_extensions_number').text('');
 }
 
-// Called when filter is changed to set page to 1
+// Called when filter is changed to set page to 1, without reloading the page (the user may be typing)
 function updatePageParam()
 {
-  const urlParams = new URLSearchParams(window.location.search);
-  if(urlParams.get('page') != 1)
+  if (1 != page)
   {
-    urlParams.set('page', '1');
-    window.location.search = urlParams;
+    page = 1;
+    urlParams.set('page', page);
+    window.history.replaceState(null, '', '?' + urlParams);
   }
+}
+
+// Replace a pagination arrow. No target page means the arrow is disabled
+function setPaginationArrow(id, icon, target_page)
+{
+  var arrow = jQuery('<span class="disabled"></span>');
+
+  if (null !== target_page)
+  {
+    arrow = jQuery('<a class="align-middle d-inline-block"></a>')
+      .attr('href', PEM_ROOT_URL + 'index.php?cid=' + cid + '&page=' + target_page);
+  }
+
+  jQuery('#' + id).replaceWith(arrow.attr('id', id).html('<i class="' + icon + '"></i>'));
 }
 
 // Used to create the string for the filters applied in the ajax request
@@ -170,7 +211,7 @@ function createFilterString()
   var filter_version = sessionStorage.getItem("filter_version") ? sessionStorage.getItem("filter_version") : null;
   var filter_authors = sessionStorage.getItem("filter_authors") ? sessionStorage.getItem("filter_authors") : null;
   var filter_tags = sessionStorage.getItem("filter_tags") ? sessionStorage.getItem("filter_tags") : null;
-  var filter_search = sessionStorage.getItem("filter_search") ? sessionStorage.getItem("filter_search") : null;
+  var filter_search = getSearch();
 
   // Get version value
   if(filter_version !== null && "all" !== filter_version){
@@ -188,14 +229,20 @@ function createFilterString()
   }
 
   // Get user input value
-  if(filter_search !== null){
-  filters += '&filter_search=' + filter_search
+  if('' != filter_search){
+  filters += '&filter_search=' + encodeURIComponent(filter_search)
   }
 
   return filters;
 }
 
 function getExtensionList(cid) {
+  // Only the last request matters: an older one must not overwrite its result
+  if (null !== extension_list_request)
+  {
+    extension_list_request.abort();
+  }
+
   emptyContent()
 
   var sort_by = jQuery("#sort_order").find(":selected").val();
@@ -215,10 +262,9 @@ function getExtensionList(cid) {
 
   var extensionInfos;
 
-  jQuery.ajax({
+  extension_list_request = jQuery.ajax({
     type: 'GET',
     dataType: 'json',
-    async: false,
     url: 'ws.php?format=json&method=pem.extensions.getList&category_id=' + cid + '&page=' + page + params,
     data: { ajaxload: 'true' },
     success: function (data) {
@@ -362,38 +408,11 @@ function getExtensionList(cid) {
           //Define pagination depending on amount of extension and which page we are on
           var pagination_href = PEM_ROOT_URL + 'index.php?'
 
-          jQuery('#previous_page').addClass('d-inline-block').removeClass('d-none');
-          jQuery('#next_page').addClass('d-inline-block').removeClass('d-none');
           jQuery('.pagination').removeClass('d-none');
 
-        
-          // This is is to disable or not the pagination arrows
-          if(1 == nb_total_pages)
-          {
-            // If nb pages = 1
-            jQuery('#previous_page').replaceWith(jQuery('<span id="previous_page" class="disabled"><i class="icon-chevron-left"></i></span>'))
-            jQuery('#next_page').replaceWith(jQuery('<span id="next_page" class="disabled"><i class="icon-chevron-right"></i></span>'))
-          }
-          if(page > 1 && page != nb_total_pages)
-          {
-            // If page is different from first or last
-            jQuery('#previous_page').attr('href', pagination_href + 'cid=' + cid + '&page=' + (parseInt(page)-1))
-            jQuery('#next_page').attr('href', pagination_href + 'cid=' + cid + '&page=' + (parseInt(page)+1))
-          }
-          else if(page == 1)
-          {
-            // If page is first
-            jQuery('#next_page').attr('href', pagination_href + 'cid=' + cid + '&page=' + (parseInt(page)+1))
-            // Disable previous arrow
-            jQuery('#previous_page').replaceWith(jQuery('<span id="previous_page" class="disabled"><i class="icon-chevron-left"></i></span>'))
-          }
-          else if(page == nb_total_pages)
-          {
-            // If page is last 
-            jQuery('#previous_page').attr('href', pagination_href + 'cid=' + cid + '&page=' + (parseInt(page)-1))
-            // disable next arrow
-            jQuery('#next_page').replaceWith(jQuery('<span id="next_page" class="disabled"><i class="icon-chevron-right"></i></span>'))
-          }
+          // No previous page on the first one, no next page on the last one
+          setPaginationArrow('previous_page', 'icon-chevron-left', page > 1 ? page - 1 : null);
+          setPaginationArrow('next_page', 'icon-chevron-right', page < nb_total_pages ? page + 1 : null);
 
           // These display the different page numbers
 

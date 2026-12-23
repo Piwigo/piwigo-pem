@@ -38,7 +38,8 @@
       <div class="filter_tab mx-2 hover-pointer" onclick="toggleFilter()"><h5>{'Filter'|translate}</h5></div>
       <label for="sort_order">{'Sort order'|translate}</label>
       <select name="sort_order" id="sort_order" class="form-control hover-pointer">
-          <option value="date_desc">{'Newest to oldest'|translate}</option>
+          <option value="relevance" disabled hidden>{'Relevance'|translate}</option>
+          <option value="date_desc" selected>{'Newest to oldest'|translate}</option>
           <option value="date_asc">{'Oldest to Newest'|translate}</option>
           <option value="a_z">{'A to Z'|translate}</option>
           <option value="z_a">{'Z to A'|translate}</option>
@@ -187,5 +188,5 @@ const NOT_COMPATIBLE_WITH_PIWIGO = `{"Not compatible with the latest version of 
 
 </script>
 
-<script src="{$PEM_ROOT_URL_PLUGINS}template/js/list_view.js" require="jquery"></script>
+<script src="{$PEM_ROOT_URL_PLUGINS}template/js/list_view.js?{$LIST_VIEW_JS_DATE}" require="jquery"></script>
 

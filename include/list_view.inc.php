@@ -147,6 +147,8 @@ SELECT
       'AUTHORS' => $all_authors,
       'VERSIONS' => $versions,
       'TAGS' => $tags,
+      // Added to the URL, so that browsers don't keep an old version in cache
+      'LIST_VIEW_JS_DATE' => date('YmdHis', filemtime(PEM_PATH.'template/js/list_view.js')),
       )
     );
 

@@ -40,7 +40,7 @@ function pem_ws_add_methods($arr)
       ),
       'sort_by' => array(
         'default'=>'date_desc',
-        'info'=>'date_desc, date_asc, a_z, z_a',
+        'info'=>'date_desc, date_asc, a_z, z_a, relevance (only with filter_search)',
       ),
       'filter_version' => array(
         'flags'=>WS_PARAM_OPTIONAL,
@@ -207,20 +207,20 @@ function ws_pem_extensions_get_list($params, &$service)
   $extensions_per_page = conf_get_param('extensions_per_page', 15);
 
   // Get sort order
-  $sort_by = $params['sort_by'];
-  switch ( $sort_by) 
+  switch ($params['sort_by'])
   {
     case "a_z":
-      $sort_by = 'compare_extension_name_asc';
+      $order_by = 'e.name ASC';
       break;
     case "z_a":
-      $sort_by = 'compare_extension_name_desc';
+      $order_by = 'e.name DESC';
       break;
     case "date_desc":
-      $sort_by = 'compare_extension_date_desc';
+    case "relevance": // replaced below if there is a search
+      $order_by = 'max_date DESC';
       break;
     case "date_asc":
-      $sort_by = 'compare_extension_date_asc';
+      $order_by = 'max_date ASC';
       break;
     default:
       return new PwgError(WS_ERR_INVALID_PARAM, 'Invalid sort_by');
@@ -304,25 +304,25 @@ function ws_pem_extensions_get_list($params, &$service)
       r.idx_extension,
       MAX(r.id_revision) AS id_revision,
       MAX(r.date) AS max_date
-    FROM '.PEM_REV_TABLE.' r';
+    FROM '.PEM_REV_TABLE.' r
+      JOIN '.PEM_EXT_TABLE.' e ON e.id_extension = r.idx_extension';
   if (isset($filtered_extension_ids)) {
     if (count($filtered_extension_ids) > 0) {
       $query.= '
     WHERE idx_extension IN ('.$filtered_extension_ids_string.')';
     }
   }
-  $query.= '
-    GROUP BY idx_extension';
 
-  if (isset($params['filter_search'])) {
-    $query.= '
-    ORDER BY FIND_IN_SET(idx_extension, "'.$filtered_extension_ids_string.'")';
+  // get_filtered_extension_ids returns ids sorted by relevance when there is a search
+  if ('relevance' == $params['sort_by'] and isset($params['filter_search']))
+  {
+    $order_by = 'FIND_IN_SET(r.idx_extension, "'.$filtered_extension_ids_string.'")';
   }
-  else {
-    $query.= '
-    ORDER BY max_date DESC';
-  }
+
+  // the sort must be done here, before the pagination
   $query.= '
+    GROUP BY r.idx_extension, e.name
+    ORDER BY '.$order_by.'
   ;';
 
   $all_revision_ids = query2array($query, null, 'id_revision');
@@ -475,9 +475,6 @@ function ws_pem_extensions_get_list($params, &$service)
     );
   }
 
-  // sort alphabetically by name
-  usort($revisions, $sort_by);
-
   if (!isset($_REQUEST['format']))
   {
     //Echo to be compatible with previous version of Piwigo
@@ -491,26 +488,6 @@ function ws_pem_extensions_get_list($params, &$service)
     'nb_total_extensions' => $nb_total,
     'nb_extensions_filtered' => $nb_extensions,
   );
-}
-
-function compare_extension_name_asc($a, $b)
-{
-  return strcasecmp($a['extension_name'], $b['extension_name']);
-}
-
-function compare_extension_name_desc($a, $b)
-{
-  return strcasecmp($b['extension_name'], $a['extension_name']);
-}
-
-function compare_extension_date_desc($a, $b)
-{
-  return strcmp($b['date'], $a['date']);
-}
-
-function compare_extension_date_asc($a, $b)
-{
-  return strcmp($a['date'], $b['date']);
 }
 
 /**
