@@ -202,7 +202,6 @@ if (isset($_GET['eid']) && 1 == count($_GET))
             ', ',
             $versions_of_extension[$current_extension_page_id]
           ),
-        'latest_compatible_version' => end($versions_of_extension[$current_extension_page_id]),
         'extension_downloads' => $extension_downloads[$current_extension_page_id],
         'extension_categories' => $categories_of_extension[$current_extension_page_id],
         'extension_tags' => empty($tags_of_extension[$current_extension_page_id]) ? array() : $tags_of_extension[$current_extension_page_id],
@@ -880,7 +879,8 @@ SELECT
 
     $template->assign(
       array(
-        'pwg_latest_version' => $pwg_latest_version,
+        // the extension may also be compatible with a newer version, not stable yet
+        'compatible_latest_pwg_version' => in_array($pwg_latest_version['version'], $versions_of_extension[$current_extension_page_id], true),
       )
     );
 

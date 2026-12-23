@@ -387,13 +387,9 @@ function ws_pem_extensions_get_list($params, &$service)
 
 
     $versions_of_extension = get_versions_of_extension(array($extension_id));
-    $last_ext_rev = end($versions_of_extension[$extension_id]);
-    
-    $compatible_latest_pwg_version = false;
-    if ($pwg_latest_version['version'] == $last_ext_rev)
-    {
-      $compatible_latest_pwg_version = true;
-    }
+
+    // the extension may also be compatible with a newer version, not stable yet
+    $compatible_latest_pwg_version = in_array($pwg_latest_version['version'], $versions_of_extension[$extension_id], true);
 
     // Compare lat revision date for certification
     $date = new DateTime();

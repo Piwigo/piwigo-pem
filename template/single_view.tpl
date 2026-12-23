@@ -147,7 +147,7 @@
       </div>
 {/if}
       <div class="px-3 py-1 border-left d-inline-block">
-{if isset($latest_compatible_version) && $latest_compatible_version == $pwg_latest_version.version} 
+{if $compatible_latest_pwg_version}
         <span><i class="icon-check green-font me-1"></i>{'Compatible with the latest version of Piwigo'|translate}</span>
 {else}
         <span><i class="icon-cross red-font me-1"></i>{'Not compatible with the latest version of Piwigo'|translate}</span>
