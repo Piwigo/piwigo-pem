@@ -34,12 +34,23 @@ SELECT svn_url, git_url, archive_root_dir, archive_name
         die("unexpected repository type, either svn or git");
       }
 
+      if (!pem_is_repository_url($_POST['url']))
+      {
+        $template->assign(
+          array(
+            'MESSAGE' => l10n('Incorrect URL'),
+            'MESSAGE_TYPE' => 'error'
+          )
+        );
+        $page['errors'][] = l10n('Incorrect URL');
+      }
+
       $url = pwg_db_real_escape_string($_POST['url']);
       
       if (empty($svn_url) and empty($git_url))
       { 
         $root_dir = ltrim(strrchr(rtrim($url, '/\\'), '/'), '/\\');
-        $root_dir = str_replace(".git","", $root_dir);
+        $root_dir = pem_safe_filename(str_replace(".git","", $root_dir));
         $archive_name = $root_dir . '_%.zip';
       }
       else

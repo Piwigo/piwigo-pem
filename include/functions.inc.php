@@ -1,6 +1,71 @@
 <?php
 
 /**
+ * is it a valid URL for a SVN/Git repository? This URL is used in shell commands
+ */
+function pem_is_repository_url($url)
+{
+  return 1 === preg_match('#^(https?|svn|git)://[\w.~%/:@+,=-]+$#D', $url);
+}
+
+/**
+ * returns a filename safe to be stored on disk and used in shell commands
+ */
+function pem_safe_filename($filename)
+{
+  return ltrim(preg_replace('/[^\w.+-]/', '_', basename($filename)), '.-');
+}
+
+/**
+ * removes the unsafe symbolic links of a repository. "zip" follows links: a link
+ * to a file outside of the repository would publish a file of the server.
+ *
+ * Links to a file or a directory of the repository are kept, "zip" replaces them
+ * by a copy. Links to a directory containing other links are removed, to avoid
+ * infinite loops.
+ */
+function pem_remove_unsafe_symlinks($path)
+{
+  $root = realpath($path);
+
+  $links = array();
+  $iterator = new RecursiveIteratorIterator(
+    new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
+    RecursiveIteratorIterator::SELF_FIRST
+  );
+  foreach ($iterator as $file)
+  {
+    if ($file->isLink())
+    {
+      $links[] = $file->getPathname();
+    }
+  }
+
+  foreach ($links as $link)
+  {
+    $target = realpath($link);
+
+    $is_safe = (false !== $target and 0 === strpos($target, $root.'/'));
+    if ($is_safe and is_dir($target))
+    {
+      foreach ($links as $other_link)
+      {
+        if (0 === strpos($other_link, $target.'/'))
+        {
+          $is_safe = false;
+          break;
+        }
+      }
+    }
+
+    if (!$is_safe)
+    {
+      unlink($link);
+    }
+  }
+}
+
+/**
  * sort an array by version number
  */
 function versort($array)

@@ -1277,7 +1277,7 @@ function ws_pem_revisions_get_language_info($params, &$service)
 
     $archive_path = get_revision_src($revision['idx_extension'], $params['revision_id'], $revision['url']);
 
-    $cmd = 'unzip -t '.$archive_path.' | grep -E "/language/[a-z]{2,3}_[A-Z]{2,3}/ "';
+    $cmd = 'unzip -t '.escapeshellarg($archive_path).' | grep -E "/language/[a-z]{2,3}_[A-Z]{2,3}/ "';
     $logger->info($cmd);
     exec($cmd, $exec_output);
 
@@ -1328,21 +1328,21 @@ SELECT
       }
     }
 
-    if (!empty($svn_url))
+    if (!empty($svn_url) and pem_is_repository_url($svn_url))
     {
-      $svn_command = 'svn list '.$svn_url.'/language';
+      $svn_command = 'svn list '.escapeshellarg($svn_url.'/language');
       exec($svn_command, $language_candidates);
     }
 
-    if (!empty($git_url))
+    if (!empty($git_url) and pem_is_repository_url($git_url))
     {
       $temp_path = PHPWG_ROOT_PATH.'_data' . '/git_clone';
       if (mkgetdir($temp_path, MKGETDIR_DEFAULT&~MKGETDIR_DIE_ON_ERROR))
       {
         $temp_path .= '/' . md5(uniqid(rand(), true));
 
-        $cmd = 'git clone -n --depth=1 --filter=tree:0 '.$git_url.' '.$temp_path;
-        $cmd.= ' && cd '.$temp_path;
+        $cmd = 'git clone -n --depth=1 --filter=tree:0 -- '.escapeshellarg($git_url).' '.escapeshellarg($temp_path);
+        $cmd.= ' && cd '.escapeshellarg($temp_path);
         $cmd.= ' && git sparse-checkout set --no-cone language';
         $cmd.= ' && git checkout';
         $cmd.= ' 2>&1';

@@ -16,6 +16,8 @@ $result = pwg_query($query);
 
 list($page['extension_name'], $ext_user, $svn_url, $git_url, $archive_root_dir, $archive_name) = pwg_db_fetch_array($result);
 
+// these values were typed by the author, they are used in paths and shell commands
+$archive_root_dir = pem_safe_filename((string)$archive_root_dir);
 $authors = get_extension_authors($_GET['eid']);
 
 // +-----------------------------------------------------------------------+
@@ -129,6 +131,9 @@ UPDATE '.PEM_REV_TABLE.'
       if (is_admin() or in_array($user['id'], $authors))
       {
 
+      // the version is used in the name of the archive and written in PHP files
+      check_input_parameter('revision_version', $_POST, false, '/^\w[\w .+~()-]*$/D');
+
       // The file is mandatory only when we add a revision, not when we modify it
       $file_to_upload = null;
       if ("add_revision" == $_POST['pem_action'])
@@ -195,7 +200,7 @@ UPDATE '.PEM_REV_TABLE.'
         }
         else
         {
-          $archive_name = $_FILES['revision_file']['name'];
+          $archive_name = pem_safe_filename($_FILES['revision_file']['name']);
         }
       }
 
@@ -211,6 +216,16 @@ UPDATE '.PEM_REV_TABLE.'
             )
           );
           $page['errors'][] = l10n('Some fields are missing');
+        }
+        else if (!pem_is_repository_url($svn_url))
+        {
+          $template->assign(
+            array(
+              'MESSAGE' => l10n('Incorrect URL'),
+              'MESSAGE_TYPE' => 'error'
+            )
+          );
+          $page['errors'][] = l10n('Incorrect URL');
         }
         else
         {
@@ -231,7 +246,7 @@ UPDATE '.PEM_REV_TABLE.'
           $svn_command = $conf['svn_path'] . ' export';
           $svn_command .= is_numeric($_POST['svn_revision']) ? ' -r'.$_POST['svn_revision'] : '';
           $svn_command .= ' ' . escapeshellarg($svn_url);
-          $svn_command .= ' ' . $temp_path;
+          $svn_command .= ' ' . escapeshellarg($temp_path);
 
           exec($svn_command, $svn_infos);
 
@@ -247,7 +262,8 @@ UPDATE '.PEM_REV_TABLE.'
           }
           else
           {
-            $archive_name = str_replace('%', $_POST['revision_version'], $archive_name);
+            $archive_name = pem_safe_filename(str_replace('%', $_POST['revision_version'], $archive_name));
+            pem_remove_unsafe_symlinks($temp_path);
             $svn_revision = preg_replace('/exported revision (\d+)\./i', '$1', end($svn_infos));
 
             if (!empty($conf['archive_comment']) and !file_exists($temp_path.'/'.$conf['archive_comment_filename']))
@@ -274,6 +290,16 @@ UPDATE '.PEM_REV_TABLE.'
           );
           $page['errors'][] = l10n('Some fields are missing');
         }
+        else if (!pem_is_repository_url($git_url))
+        {
+          $template->assign(
+            array(
+              'MESSAGE' => l10n('Incorrect URL'),
+              'MESSAGE_TYPE' => 'error'
+            )
+          );
+          $page['errors'][] = l10n('Incorrect URL');
+        }
         else
         {
           $temp_path = PHPWG_ROOT_PATH.'_data' . '/git_clone';
@@ -297,8 +323,8 @@ UPDATE '.PEM_REV_TABLE.'
             $git_command .= ' -b '.escapeshellarg($_POST['git_branch']);
           }
           
-          $git_command .= ' ' . escapeshellarg($git_url);
-          $git_command .= ' ' . $temp_path;
+          $git_command .= ' -- ' . escapeshellarg($git_url);
+          $git_command .= ' ' . escapeshellarg($temp_path);
 
           exec($git_command, $git_infos);
 
@@ -314,7 +340,7 @@ UPDATE '.PEM_REV_TABLE.'
           }
           else
           {
-            $archive_name = str_replace('%', $_POST['revision_version'], $archive_name);
+            $archive_name = pem_safe_filename(str_replace('%', $_POST['revision_version'], $archive_name));
 
             unset($git_infos);
             
@@ -324,7 +350,8 @@ UPDATE '.PEM_REV_TABLE.'
             exec($git_command, $git_infos);
             chdir($working_dir);
 
-            exec('rm -rf '.$temp_path.'/.git');
+            exec('rm -rf '.escapeshellarg($temp_path.'/.git'));
+            pem_remove_unsafe_symlinks($temp_path);
 
             $git_commit = '';
             $git_date = '';
@@ -396,7 +423,18 @@ UPDATE '.PEM_REV_TABLE.'
             }
             else
             {
-              $archive_name = basename($download_url);
+              // the file is stored in a public directory: only archives are allowed
+              $archive_name = pem_safe_filename(parse_url($download_url, PHP_URL_PATH) ?? '');
+              if (!in_array(strtolower(pathinfo($archive_name, PATHINFO_EXTENSION)), array('zip', 'jar')))
+              {
+                $template->assign(
+                  array(
+                    'MESSAGE' => l10n('Incorrect URL'),
+                    'MESSAGE_TYPE' => 'error'
+                  )
+                );
+                $page['errors'][] = l10n('Incorrect URL');
+              }
             }
           }
         }
@@ -628,7 +666,7 @@ DELETE
           {
             move_uploaded_file(
               $_FILES['revision_file']['tmp_name'],
-              $revision_dir.'/'.$_FILES['revision_file']['name']
+              $revision_dir.'/'.$archive_name
             );
           }
           elseif (in_array($file_to_upload, array('svn', 'git')))
@@ -640,12 +678,13 @@ DELETE
             // in the SVN/Git setting. This will let us create a zip archive with the root directory
             // as we like.
             $zip_create_uniqdir = $conf['local_data_dir'].'/zip_create/'.uniqid();
-            $cmd = 'mkdir -p '.$zip_create_uniqdir.' && ln -s '.realpath($temp_path).' '.$zip_create_uniqdir.'/'.$archive_root_dir;
+            $cmd = 'mkdir -p '.escapeshellarg($zip_create_uniqdir);
+            $cmd.= ' && ln -s '.escapeshellarg(realpath($temp_path)).' '.escapeshellarg($zip_create_uniqdir.'/'.$archive_root_dir);
             $logger->info($cmd);
             exec($cmd);
 
             $zip_path = getcwd().'/'.$revision_dir.'/'.$archive_name;
-            $cmd = 'cd '.$zip_create_uniqdir.' && zip -r '.$zip_path.' '.$archive_root_dir;
+            $cmd = 'cd '.escapeshellarg($zip_create_uniqdir).' && zip -r '.escapeshellarg($zip_path).' '.escapeshellarg($archive_root_dir);
             $logger->info($cmd);
             exec($cmd);
 
@@ -726,7 +765,7 @@ SELECT id_revision,
                 $filename = $temp_path.'/obsolete.list';
                 $obsolete = array_unique($obsolete);
                 file_put_contents($filename, implode("\n", $obsolete));
-                $cmd = 'cd '.$zip_create_uniqdir.' && zip '.$zip_path.' '.$archive_root_dir.'/obsolete.list';
+                $cmd = 'cd '.escapeshellarg($zip_create_uniqdir).' && zip '.escapeshellarg($zip_path).' '.escapeshellarg($archive_root_dir.'/obsolete.list');
                 exec($cmd);
               }
             }

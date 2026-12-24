@@ -154,6 +154,12 @@ SELECT id_link
     {
       check_input_parameter('link_id', $_POST, false, '/^(\d+|git|svn)$/', true);
 
+      // the URL of a repository is used in shell commands
+      if (!is_numeric($_POST['link_id']) and !pem_is_repository_url($_POST['link_url']))
+      {
+        die('unexpected repository URL');
+      }
+
       $data = array(
         'name'            => pwg_db_real_escape_string($_POST['link_name']),
         'url'             => pwg_db_real_escape_string($_POST['link_url']),
