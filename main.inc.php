@@ -1,7 +1,7 @@
 <?php
 /*
 Plugin Name: piwigo_pem
-Version: auto
+Version: 2.0.0
 Description: Piwigo extension manager
 Plugin URI: 
 Author: HWFord
