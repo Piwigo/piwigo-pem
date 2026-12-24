@@ -884,10 +884,10 @@ SELECT DISTINCT
     WHERE eT.id_extension = '.$params['extension_id'].'
 ;';
 
-  $owners = query2array($query, 'uid');
+  $owners = query2array($query, null, 'uid');
 
-  //Check if user is admin, owner or author before doing action
-  if (is_admin() or !in_array($user['id'], $owners))
+  // only an admin or the current owner can change the owner
+  if (is_admin() or in_array($user['id'], $owners))
   {
     extension_set_owner($params['extension_id'], $params['user_id']);
 
@@ -1154,7 +1154,7 @@ function ws_pem_revisions_delete_revision($params, &$service)
   }
 
   //Check if the revision can be deleted, if it is less than on hour old and less than 10 downlaods by users
-  $can_delete_revision = can_revision_be_deleted($params['extension_id']);
+  $can_delete_revision = can_revision_be_deleted($params['revision_id']);
 
   if (!$can_delete_revision)
   {
@@ -1210,6 +1210,12 @@ SELECT
     list($eid, $extension_name) = pwg_db_fetch_row(pwg_query($query));
   
     $revision_infos_of = get_revision_infos_of(array($params['revision_id']));
+
+    // the user is an author of this extension, not necessarily of this revision
+    if ($params['extension_id'] != ($revision_infos_of[$params['revision_id']]['idx_extension'] ?? null))
+    {
+      return new PwgError(WS_ERR_INVALID_PARAM, 'Unexpected revision for this extension');
+    }
 
     @unlink(
       get_revision_src(

@@ -22,7 +22,7 @@ if (isset($_POST['pem_action']) and isset($_POST['submit']) and "edit_user_info"
     $query = '
 SELECT '.$conf['user_fields']['id'].' AS id
   FROM '.USERS_TABLE.'
-  WHERE '.$conf['user_fields']['id'].' = '. pwg_db_real_escape_string($_POST['user_id']) .'
+  WHERE '.$conf['user_fields']['id'].' = '.$user['id'].'
 ;';
 
     list($author_id) = pwg_db_fetch_array(pwg_query($query));
@@ -42,7 +42,8 @@ SELECT '.$conf['user_fields']['id'].' AS id
       $data = array(
         'username'         => pwg_db_real_escape_string($_POST['user_name']),
         'mail_address'     => pwg_db_real_escape_string($_POST['user_email']),
-        'id'               => pwg_db_real_escape_string($_POST['user_id']),
+        // never trust the user_id of the form: a user can only edit their own account
+        'id'               => $user['id'],
       );
 
       if(is_numeric($data['id']))

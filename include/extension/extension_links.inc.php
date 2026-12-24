@@ -152,6 +152,8 @@ SELECT id_link
     }
     else if ("edit_link" == $_POST['pem_action'])
     {
+      check_input_parameter('link_id', $_POST, false, '/^(\d+|git|svn)$/', true);
+
       $data = array(
         'name'            => pwg_db_real_escape_string($_POST['link_name']),
         'url'             => pwg_db_real_escape_string($_POST['link_url']),
@@ -169,7 +171,7 @@ SELECT id_link
         single_update(
           PEM_LINKS_TABLE,
           $data,
-          array('id_link' => $data['id_link'])
+          array('id_link' => $data['id_link'], 'idx_extension' => $_GET['eid'])
         );
         
 

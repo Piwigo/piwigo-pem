@@ -13,6 +13,8 @@ if (isset($_POST['pem_action']) and isset($_POST['submit']) and "edit_authors" =
 {
   check_status(ACCESS_CLASSIC);
 
+  check_input_parameter('author', $_POST, false, PATTERN_ID, true);
+
   //Get list of extension authors
   $authors = get_extension_authors($current_extension_page_id);
 

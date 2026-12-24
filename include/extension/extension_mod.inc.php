@@ -41,6 +41,11 @@ if (empty($page['errors']) and isset($_POST['pem_action']) and isset($_POST['sub
 {
   check_status(ACCESS_CLASSIC);
 
+  // the keys of descriptions are language ids, check_input_parameter checks them too
+  check_input_parameter('default_description', $_POST, false, PATTERN_ID);
+  check_input_parameter('descriptions', $_POST, true, '/^/');
+  check_input_parameter('extension_descriptions', $_POST, true, '/^/');
+
   // Form submitted for translator
   if ('edit_extension_translation' == $_POST['pem_action'] and isTranslator($user['id']))
   {

@@ -25,6 +25,13 @@ $authors = get_extension_authors($_GET['eid']);
 if (isset($_POST['pem_action']) and isset($_POST['submit']))
 {
   check_status(ACCESS_CLASSIC);
+
+  // the keys of descriptions are language ids, check_input_parameter checks them too
+  check_input_parameter('revision_id', $_POST, false, PATTERN_ID);
+  check_input_parameter('rid', $_POST, false, PATTERN_ID);
+  check_input_parameter('default_description', $_POST, false, PATTERN_ID);
+  check_input_parameter('descriptions', $_POST, true, '/^/');
+  check_input_parameter('revision_descriptions', $_POST, true, '/^/');
   
     // Form submitted for translator
     if("edit_revision_translation" == $_POST['pem_action'])
@@ -146,6 +153,13 @@ UPDATE '.PEM_REV_TABLE.'
         // we are on revision_mod.inc.php
         
         $revision_infos_of = get_revision_infos_of(array($_POST['rid']));
+
+        // the user is an author of this extension, not necessarily of this revision
+        if ($_GET['eid'] != ($revision_infos_of[$_POST['rid']]['idx_extension'] ?? null))
+        {
+          die('unexpected revision for this extension');
+        }
+
         $file_to_upload = 'none';
       }
 
