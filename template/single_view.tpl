@@ -234,7 +234,7 @@
     {foreach from=$links item=link}
           <tr>
             <td>
-              <a class="link-primary orange-link my-3" href="{$link.url}" target="blank">
+              <a class="link-primary orange-link my-3" href="{$link.url}" target="_blank" rel="nofollow ugc noopener">
                 {if $link.name|stristr:"git"}<i class="icon-github"></i>
                 {else if $link.name|stristr:l10n("issues") || $link.name|stristr:"bug" }<i class="icon-bug"></i>
                 {else if $link.name|stristr:l10n("coffee")}<i class="icon-gift"></i>
@@ -289,7 +289,7 @@
   {if !empty($links)}
     <div class="d-flex justify-content-start flex-wrap">
     {foreach from=$links item=link}
-      <a class="orange-link py-3 pe-3" href="{$link.url}" target="_blank">
+      <a class="orange-link py-3 pe-3" href="{$link.url}" target="_blank" rel="nofollow ugc noopener">
         {if $link.name|stristr:"git"}<i class="icon-github"></i>
         {else if $link.name|stristr:l10n("issues") || $link.name|stristr:"bug" }<i class="icon-bug"></i>
         {else if $link.name|stristr:l10n("coffee")}<i class="icon-gift"></i>
