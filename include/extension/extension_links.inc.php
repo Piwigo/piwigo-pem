@@ -57,6 +57,7 @@ global $template, $user, $logger;
 if (isset($_POST['pem_action']) and isset($_POST['submit']))
 {
   check_status(ACCESS_CLASSIC);
+  pem_clean_post();
   
   //Get list of extension authors
   $authors = get_extension_authors($current_extension_page_id);
@@ -65,7 +66,7 @@ if (isset($_POST['pem_action']) and isset($_POST['submit']))
   {
     if ("add_link" == $_POST['pem_action'])
     {
-      if (!preg_match('/^https?:/', $_POST['link_url']))
+      if (!preg_match('#^https?://[^\s"<>\\\\]+$#D', $_POST['link_url']))
       {
         $template->assign(
           array(
@@ -153,6 +154,7 @@ SELECT id_link
     else if ("edit_link" == $_POST['pem_action'])
     {
       check_input_parameter('link_id', $_POST, false, '/^(\d+|git|svn)$/', true);
+      check_input_parameter('link_url', $_POST, false, '#^https?://[^\s"<>\\\\]+$#D', true);
 
       // the URL of a repository is used in shell commands
       if (!is_numeric($_POST['link_id']) and !pem_is_repository_url($_POST['link_url']))

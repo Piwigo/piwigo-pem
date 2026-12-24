@@ -111,9 +111,9 @@ if (count($all_revision_ids) > 0) {
     array_push(
       $revisions,
       array(
-        'name' => $extension_infos_of[$eid]['name'],
+        'name' => pem_clean_name($extension_infos_of[$eid]['name']),
         'url' => get_absolute_root_url().'/extension_view.php?eid='.$eid,
-        'revision' => $revision_infos_of[$revision_id]['version'],
+        'revision' => pem_clean_name($revision_infos_of[$revision_id]['version']),
         )
       );
   }

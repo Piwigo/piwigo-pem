@@ -34,6 +34,7 @@ if (isset($_POST['pem_action']) and isset($_POST['submit']))
   check_input_parameter('default_description', $_POST, false, PATTERN_ID);
   check_input_parameter('descriptions', $_POST, true, '/^/');
   check_input_parameter('revision_descriptions', $_POST, true, '/^/');
+  pem_clean_post();
   
     // Form submitted for translator
     if("edit_revision_translation" == $_POST['pem_action'])

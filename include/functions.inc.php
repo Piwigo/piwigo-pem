@@ -1,6 +1,59 @@
 <?php
 
 /**
+ * removes HTML from a description written by an author
+ */
+function pem_clean_description($text)
+{
+  // whatever remains after strip_tags must not look like a tag
+  return preg_replace('#<(?=[a-z/!?])#i', '< ', strip_tags((string)$text));
+}
+
+/**
+ * removes HTML from a short text written by an author: name, version... Unlike
+ * descriptions, they are used in HTML attributes: no double quote, no entity.
+ */
+function pem_clean_name($text)
+{
+  $text = (string)$text;
+
+  do
+  {
+    $previous = $text;
+    $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+  }
+  while ($text !== $previous);
+
+  return trim(str_replace('"', "'", pem_clean_description($text)));
+}
+
+/**
+ * cleans the texts of the submitted form, before saving them
+ */
+function pem_clean_post()
+{
+  // Piwigo has already applied addslashes on $_POST
+  foreach (array('extension_name', 'link_name', 'revision_version') as $field)
+  {
+    if (isset($_POST[$field]) and is_string($_POST[$field]))
+    {
+      $_POST[$field] = addslashes(pem_clean_name(stripslashes($_POST[$field])));
+    }
+  }
+
+  foreach (array('descriptions', 'extension_descriptions', 'revision_descriptions') as $field)
+  {
+    if (isset($_POST[$field]) and is_array($_POST[$field]))
+    {
+      foreach ($_POST[$field] as $lang_id => $description)
+      {
+        $_POST[$field][$lang_id] = addslashes(pem_clean_description(stripslashes($description)));
+      }
+    }
+  }
+}
+
+/**
  * is it a valid URL for a SVN/Git repository? This URL is used in shell commands
  */
 function pem_is_repository_url($url)

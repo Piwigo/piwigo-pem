@@ -47,6 +47,7 @@ SELECT
 $result = pwg_query($query);
 while ($row = pwg_db_fetch_assoc($result))
 {
+  $row['name'] = pem_clean_name($row['name']);
   $extension_infos_of[ $row['id_extension'] ] = $row;
 }
 

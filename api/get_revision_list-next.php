@@ -244,6 +244,16 @@ while ($row = pwg_db_fetch_assoc($result)) {
     $row['author_name'] .= ', ' . implode(', ', $extension_authors[$row['extension_id']]);
   }
 
+  // Piwigo displays these texts in its administration: never send HTML
+  foreach (array('extension_name', 'revision_name', 'author_name') as $field)
+  {
+    $row[$field] = pem_clean_name($row[$field]);
+  }
+  foreach (array('extension_description', 'revision_description') as $field)
+  {
+    $row[$field] = pem_clean_description($row[$field]);
+  }
+
   array_push($revisions, $row);
   array_push($extension_ids, $row['extension_id']);
   array_push($revision_ids, $row['revision_id']);
@@ -325,7 +335,7 @@ SELECT idx_extension,
   $result = pwg_query($query);
   
   while ($row = pwg_db_fetch_assoc($result)) {
-    $tags_of[ $row['idx_extension'] ][ $row['id_tag'] ] = $row['name'];
+    $tags_of[ $row['idx_extension'] ][ $row['id_tag'] ] = pem_clean_name($row['name']);
   }
 
   return $tags_of;

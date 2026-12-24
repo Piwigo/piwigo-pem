@@ -45,6 +45,7 @@ if (empty($page['errors']) and isset($_POST['pem_action']) and isset($_POST['sub
   check_input_parameter('default_description', $_POST, false, PATTERN_ID);
   check_input_parameter('descriptions', $_POST, true, '/^/');
   check_input_parameter('extension_descriptions', $_POST, true, '/^/');
+  pem_clean_post();
 
   // Form submitted for translator
   if ('edit_extension_translation' == $_POST['pem_action'] and isTranslator($user['id']))
