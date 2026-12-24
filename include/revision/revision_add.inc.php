@@ -242,6 +242,7 @@ UPDATE '.PEM_REV_TABLE.'
 
           // Create random path
           $temp_path .= '/' . md5(uniqid(rand(), true));
+          pem_delete_at_shutdown($temp_path);
 
           // SVN export
           $svn_command = $conf['svn_path'] . ' export';
@@ -315,6 +316,7 @@ UPDATE '.PEM_REV_TABLE.'
 
           // Create random path
           $temp_path .= '/' . md5(uniqid(rand(), true));
+          pem_delete_at_shutdown($temp_path);
 
           // SVN export
           $git_command = $conf['git_path'] . ' clone --depth=1';
@@ -683,6 +685,7 @@ DELETE
             $cmd.= ' && ln -s '.escapeshellarg(realpath($temp_path)).' '.escapeshellarg($zip_create_uniqdir.'/'.$archive_root_dir);
             $logger->info($cmd);
             exec($cmd);
+            pem_delete_at_shutdown($zip_create_uniqdir);
 
             $zip_path = getcwd().'/'.$revision_dir.'/'.$archive_name;
             $cmd = 'cd '.escapeshellarg($zip_create_uniqdir).' && zip -r '.escapeshellarg($zip_path).' '.escapeshellarg($archive_root_dir);
@@ -771,9 +774,6 @@ SELECT id_revision,
               }
             }
             /* End specific piwigo website */
-
-            @rmdir($temp_path);
-            @rmdir($zip_create_uniqdir);
           }
           elseif ('url' == $file_to_upload)
           {

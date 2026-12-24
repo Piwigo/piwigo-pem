@@ -70,6 +70,61 @@ function pem_safe_filename($filename)
 }
 
 /**
+ * deletes a temporary directory of PEM at the end of the request, even after an
+ * error.
+ *
+ * Only accepts a directory with a random name (md5 or uniqid), directly in
+ * "git_clone", "svn_import" or "zip_create". Anything else is ignored.
+ */
+function pem_delete_at_shutdown($path)
+{
+  if (!preg_match('#/(git_clone|svn_import|zip_create)/([0-9a-f]{32}|[0-9a-f]{13})$#D', $path))
+  {
+    return;
+  }
+
+  // the current directory may change before the end of the request
+  $parent = realpath(dirname($path));
+  if (false === $parent)
+  {
+    return;
+  }
+
+  register_shutdown_function('pem_delete_dir', $parent.'/'.basename($path));
+}
+
+/**
+ * deletes a directory and its content. Symbolic links are deleted, never followed.
+ */
+function pem_delete_dir($path)
+{
+  if (is_link($path) or !is_dir($path))
+  {
+    return;
+  }
+
+  $iterator = new RecursiveIteratorIterator(
+    new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
+    RecursiveIteratorIterator::CHILD_FIRST,
+    RecursiveIteratorIterator::CATCH_GET_CHILD
+  );
+
+  foreach ($iterator as $file)
+  {
+    if ($file->isDir() and !$file->isLink())
+    {
+      @rmdir($file->getPathname());
+    }
+    else
+    {
+      @unlink($file->getPathname());
+    }
+  }
+
+  @rmdir($path);
+}
+
+/**
  * removes the unsafe symbolic links of a repository. "zip" follows links: a link
  * to a file outside of the repository would publish a file of the server.
  *
