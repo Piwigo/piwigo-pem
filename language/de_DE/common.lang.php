@@ -324,3 +324,4 @@ $lang['No links are available for this extension.'] = 'Für diese Erweiterung si
 $lang['This action cannot be performed at this time. Please contact an admin.'] = 'Diese Aktion kann zur Zeit nicht durchgeführt werden. Bitte kontaktieren Sie einen Administrator.';
 $lang['Name language'] = 'Name der Sprache';
 $lang['Please configure either SVN or git to be able to publish a revision'] = 'Bitte konfigurieren Sie entweder SVN oder Git, damit eine Revision veröffentlicht werden kann.';
+$lang['Relevance'] = 'Relevanz';
