@@ -11,6 +11,11 @@
 
             <div class="modal-body">
 
+              <div class="alert publishing-rules" role="alert">
+                {'Before publishing, make sure your extension follows our rules:'|translate}
+                <a class="alert-link text-decoration-underline" href="https://github.com/Piwigo/Piwigo/wiki/Publishing-an-extension" target="_blank" rel="noopener">Publishing an extension</a>
+              </div>
+
               {* Revision version*}
               <div class="mb-3 form-group">
                 <label for="revision_version" class="form-label w-100 ">{'Version'|translate} <span class="red-font">*</span></label>

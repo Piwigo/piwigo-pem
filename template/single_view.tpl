@@ -1,4 +1,4 @@
-<link rel="stylesheet" type="text/css" href="{$PEM_ROOT_URL_PLUGINS}styles/css/single_view.css">
+<link rel="stylesheet" type="text/css" href="{$PEM_ROOT_URL_PLUGINS}styles/css/single_view.css?{$SINGLE_VIEW_CSS_DATE}">
 
 {*Start of single_view tpl*}
 <div id="single_view" class="container">

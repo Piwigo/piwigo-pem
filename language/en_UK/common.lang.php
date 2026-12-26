@@ -333,5 +333,6 @@ $lang['This action cannot be performed at this time. Please contact an admin.'] 
 $lang['Name language'] = 'Name language';
 $lang['Name'] = 'Name';
 $lang['Please configure either SVN or git to be able to publish a revision'] = 'Please configure either SVN or git to be able to publish a revision';
+$lang['Before publishing, make sure your extension follows our rules:'] = 'Before publishing, make sure your extension follows our rules:';
 
 //

@@ -222,3 +222,14 @@ Edit mode
   background-color: rgba(255,255,255,0.5);
   border-bottom:1px solid #ccc;
 }
+
+/* same greens as piwigo.org */
+.publishing-rules{
+  color: #29554a;
+  background-color: #e2faf4;
+  border-color: #64dbbd;
+}
+
+.publishing-rules .alert-link{
+  color: #29554a;
+}

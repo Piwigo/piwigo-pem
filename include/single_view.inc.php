@@ -185,6 +185,8 @@ if (isset($_GET['eid']) && 1 == count($_GET))
     // Send extension data to template
     $template->assign(
       array(
+        // changes with the file, so that browsers do not use an old version from their cache
+        'SINGLE_VIEW_CSS_DATE' => date('YmdHis', filemtime(PEM_PATH.'styles/css/single_view.css')),
         'extension_id' => $current_extension_page_id,
         'extension_name' => htmlspecialchars(strip_tags($data['name'])),
         'descriptions' =>$ext_descriptions,
