@@ -435,7 +435,7 @@ function ws_pem_extensions_get_list($params, &$service)
         'nb_reviews' => !empty($extension_infos_of[$extension_id]['nb_reviews']) ? sprintf(l10n('%d reviews'), $extension_infos_of[$extension_id]['nb_reviews']) : null,
         'about' => nl2br(
           htmlspecialchars(
-            strip_tags((string)$extension_infos_of[$extension_id]['description'])
+            (string)$extension_infos_of[$extension_id]['description']
           )
         ),
         'authors' => array_combine($authors, get_author_name($authors)),
@@ -446,7 +446,7 @@ function ws_pem_extensions_get_list($params, &$service)
         'description' => 
         nl2br(
           htmlspecialchars(
-            strip_tags((string)$revision_infos_of[$revision_id]['description'])
+            (string)$revision_infos_of[$revision_id]['description']
           )
         ),
         'date' => date('Y-m-d', $revision_infos_of[$revision_id]['date']),
@@ -513,6 +513,11 @@ SELECT
 ;';
 
   $extension_infos_of = query2array($query, 'id_extension');
+
+  foreach ($extension_infos_of as $key => $infos)
+  {
+    $extension_infos_of[$key]['description'] = pem_clean_description($infos['description']);
+  }
 
   if (!isset($_REQUEST['format']))
   {
@@ -586,6 +591,11 @@ SELECT
 
   $highest_rated = query2array($query);
 
+  foreach ($highest_rated as $key => $infos)
+  {
+    $highest_rated[$key]['description'] = pem_clean_description($infos['description']);
+  }
+
   if (!isset($_REQUEST['format']))
   {
     //Echo to be compatible with previous version of Piwigo
@@ -639,6 +649,11 @@ SELECT
 
   $most_downloaded = query2array($query);
 
+  foreach ($most_downloaded as $key => $infos)
+  {
+    $most_downloaded[$key]['description'] = pem_clean_description($infos['description']);
+  }
+
   if (!isset($_REQUEST['format']))
   {
     //Echo to be compatible with previous version of Piwigo
@@ -690,6 +705,11 @@ SELECT
 ;';
 
   $most_recent= query2array($query);
+
+  foreach ($most_recent as $key => $infos)
+  {
+    $most_recent[$key]['description'] = pem_clean_description($infos['description']);
+  }
 
   if (!isset($_REQUEST['format']))
   {

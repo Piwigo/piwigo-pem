@@ -167,11 +167,6 @@ if (isset($_GET['eid']) && 1 == count($_GET))
 
     $ext_descriptions = array_merge($ext_descriptions_translations, $default_ext_description);
 
-    foreach ($ext_descriptions as $key => $ext_description)
-    {
-      $ext_descriptions[$key]['description'] = strip_tags((string)$ext_description['description']);
-    }
-
     $json_descriptions = json_encode($ext_descriptions, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $escaped_json_descriptions = htmlspecialchars($json_descriptions, ENT_QUOTES, 'UTF-8');
     //Check if extension is one of those embedded in Piwigo
@@ -521,11 +516,6 @@ SELECT
         $default_rev_description[0]['default'] = true;
 
         $rev_descriptions = array_merge($rev_descriptions_translations, $default_rev_description);
-
-        foreach ($rev_descriptions as &$rev_description)
-        {
-          $rev_description['description'] = strip_tags((string)$rev_description['description']);
-        }
 
         $json_rev_descriptions = json_encode($rev_descriptions, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $escaped_json_rev_descriptions = htmlspecialchars($json_rev_descriptions, ENT_QUOTES, 'UTF-8');

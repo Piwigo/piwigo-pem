@@ -60,7 +60,7 @@
                     <textarea class="form-control" name="extension_descriptions[{$language.id}]" id="desc_{$language.id}" {if $language.code eq 'en_UK'} class="desc_{$language.code}"{/if} {if $default_language == 5}required{/if}>
     {foreach from=$descriptions item=description}
       {if $language.id == $description.id_lang}
-                      {$description.description}
+                      {$description.description|escape:'html'}
       {/if}
     {/foreach}
                     </textarea>

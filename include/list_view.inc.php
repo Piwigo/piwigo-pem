@@ -60,7 +60,7 @@ SELECT
       $current_category_page_info['spotlight_extension'] = array(
         'eid' => $extension_infos['id_extension'],
         'name' => $extension_infos['name'],
-        'description' => strip_tags((string)$extension_infos['description']),
+        'description' => $extension_infos['description'],
       );
 
       //Get screenshot info

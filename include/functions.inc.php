@@ -1,7 +1,9 @@
 <?php
 
 /**
- * removes HTML from a description written by an author
+ * removes HTML from a description written by an author, before sending it to
+ * another application: Piwigo does not always escape what it receives. On the
+ * pages of PEM, escape the description instead: it may contain "<slug>"
  */
 function pem_clean_description($text)
 {
@@ -42,16 +44,8 @@ function pem_clean_post()
     }
   }
 
-  foreach (array('descriptions', 'extension_descriptions', 'revision_descriptions') as $field)
-  {
-    if (isset($_POST[$field]) and is_array($_POST[$field]))
-    {
-      foreach ($_POST[$field] as $lang_id => $description)
-      {
-        $_POST[$field][$lang_id] = addslashes(pem_clean_description(stripslashes($description)));
-      }
-    }
-  }
+  // descriptions are saved as written by the author: they are escaped when
+  // displayed and cleaned when sent by the API
 }
 
 /**

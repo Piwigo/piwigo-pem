@@ -275,13 +275,13 @@ foreach ($categories as $i => $category)
   {
     if (isset($category[$block]['eid']))
     {
-      $categories[$i][$block]['description'] = strip_tags((string)$extension_infos_of[ $category[$block]['eid'] ]['description']);
+      $categories[$i][$block]['description'] = $extension_infos_of[ $category[$block]['eid'] ]['description'];
     }
   }
 
   if (isset($category['most_recent_extension']['rid']))
   {
-    $categories[$i]['most_recent_extension']['description'] = strip_tags((string)$revision_infos_of[ $category['most_recent_extension']['rid'] ]['description']);
+    $categories[$i]['most_recent_extension']['description'] = $revision_infos_of[ $category['most_recent_extension']['rid'] ]['description'];
   }
 }
 
