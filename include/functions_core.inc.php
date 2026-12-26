@@ -358,12 +358,15 @@ function delete_revisions($revision_ids)
       );
   }
 
-  $query = '
+  foreach (array(PEM_COMP_TABLE, PEM_REV_LANG_TABLE, PEM_REV_TRANS_TABLE) as $table)
+  {
+    $query = '
 DELETE
-  FROM '.PEM_COMP_TABLE.'
+  FROM '.$table.'
   WHERE idx_revision IN ('.implode(',', $revision_ids).')
 ;';
-  pwg_query($query);
+    pwg_query($query);
+  }
 
   $query = '
 DELETE

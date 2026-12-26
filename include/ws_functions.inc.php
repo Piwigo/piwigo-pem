@@ -1113,6 +1113,17 @@ DELETE
 ;';
     pwg_query($query);
 
+  // Deletes all the translations, links and authors
+    foreach (array(PEM_EXT_TRANS_TABLE, PEM_LINKS_TABLE, PEM_AUTHORS_TABLE) as $table)
+    {
+      $query = '
+DELETE
+  FROM '.$table.'
+  WHERE idx_extension = '.$params['extension_id'].'
+;';
+      pwg_query($query);
+    }
+
   // And finally delete the extension
     $query = '
 DELETE
@@ -1213,27 +1224,7 @@ SELECT
       return new PwgError(WS_ERR_INVALID_PARAM, 'Unexpected revision for this extension');
     }
 
-    @unlink(
-      get_revision_src(
-        $revision_infos_of[$params['revision_id']]['idx_extension'],
-        $params['revision_id'],
-        $revision_infos_of[$params['revision_id']]['url']
-      )
-    );
-
-    $query = '
-DELETE
-  FROM '.PEM_COMP_TABLE.'
-  WHERE idx_revision = '.$params['revision_id'].'
-;';
-    pwg_query($query);
-
-    $query = '
-DELETE
-  FROM '.PEM_REV_TABLE.'
-  WHERE id_revision = '.$params['revision_id'].'
-;';
-    pwg_query($query);
+    delete_revisions(array($params['revision_id']));
 
     // $country_code = geoip_country_code_by_name($_SERVER['REMOTE_ADDR']);
     // $country_name = geoip_country_name_by_name($_SERVER['REMOTE_ADDR']);
