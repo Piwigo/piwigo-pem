@@ -81,7 +81,10 @@ include_once(PEM_PATH . 'include/ws_functions.inc.php');
  * plugin initialization
  */
 
-if (script_basename() != 'index') {
+// the list of extensions is loaded by ws.php: the API must use the same language
+// as the pages
+if (!in_array(script_basename(), array('index', 'ws')))
+{
   return;
 }
 
@@ -122,6 +125,11 @@ function pem_init()
   load_language('common.lang', PEM_PATH, array('language' => 'en_GB', 'no_fallback' => true));
   /* Load user language translation */
   load_language('common.lang', PEM_PATH);
+}
+
+if ('index' != script_basename())
+{
+  return;
 }
 
 /**
