@@ -39,22 +39,20 @@ $opt = getopt('', array('dry-run'));
 $dry_run = isset($opt['dry-run']);
 
 /**
- * Removes the additional backslashes of a text.
+ * Removes the additional backslashes of a text, only when the whole text was
+ * escaped. Several passes are possible: some texts were escaped more than twice.
  *
- * @return array new text and method: "full" when the whole text was escaped,
- *   "quotes" when only some quotes were. In this case the other backslashes are
- *   kept, because they may have been typed by the author.
+ * If a single quote or backslash is not escaped, the text was saved as typed by
+ * the author and its backslashes are legitimate, like in "C:\Program Files\".
  */
 function pem_unescape_text($text)
 {
-  $unescaped = stripslashes($text);
-
-  if (addslashes($unescaped) === $text)
+  while (preg_match('/\\\\[\'"]/', $text) and addslashes(stripslashes($text)) === $text)
   {
-    return array($unescaped, 'full');
+    $text = stripslashes($text);
   }
 
-  return array(str_replace(array("\\'", '\\"'), array("'", '"'), $text), 'quotes');
+  return $text;
 }
 
 /**
@@ -77,7 +75,7 @@ $fields = array(
   array('table' => PEM_LINKS_TABLE,     'keys' => array('id_link'),                       'field' => 'name'),
 );
 
-$total = array('full' => 0, 'quotes' => 0, 'to check' => 0);
+$total = array('cleaned' => 0, 'not modified' => 0);
 
 foreach ($fields as $field)
 {
@@ -102,16 +100,15 @@ SELECT
 
     $label = $field['table'].'.'.$field['field'].', '.$where;
 
-    // without an escaped quote, we can't know if the backslash is legitimate
-    if (!preg_match('/\\\\[\'"]/', $row['content']))
+    $new_content = pem_unescape_text($row['content']);
+
+    if ($new_content === $row['content'])
     {
-      $total['to check']++;
-      echo '[not modified, to check] '.$label."\n";
+      $total['not modified']++;
+      echo '[not modified] '.$label."\n";
       echo '    '.pem_text_extract($row['content'], '\\\\')."\n";
       continue;
     }
-
-    list($new_content, $method) = pem_unescape_text($row['content']);
 
     // same rule as in the forms: no double quote and no HTML in a name
     if ('name' == $field['field'])
@@ -119,15 +116,10 @@ SELECT
       $new_content = pem_clean_name($new_content);
     }
 
-    $total[$method]++;
-    echo '['.$method.'] '.$label."\n";
+    $total['cleaned']++;
+    echo '[cleaned] '.$label."\n";
     echo '  - '.pem_text_extract($row['content'], '\\\\')."\n";
     echo '  + '.pem_text_extract($new_content, '[\'"\\\\]')."\n";
-
-    if (preg_match('/\\\\[\'"]/', $new_content))
-    {
-      echo "  ! still contains an escaped quote\n";
-    }
 
     if (!$dry_run)
     {
@@ -142,7 +134,6 @@ UPDATE '.$field['table'].'
 }
 
 echo "\n";
-echo 'texts entirely escaped: '.$total['full']."\n";
-echo 'texts with some escaped quotes: '.$total['quotes']."\n";
-echo 'texts with another backslash, not modified: '.$total['to check']."\n";
+echo 'texts cleaned: '.$total['cleaned']."\n";
+echo 'texts with legitimate backslashes, not modified: '.$total['not modified']."\n";
 echo $dry_run ? "dry run, the database was not modified\n" : "database updated\n";
