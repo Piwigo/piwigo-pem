@@ -169,7 +169,7 @@ if (isset($_GET['eid']) && 1 == count($_GET))
 
     foreach ($ext_descriptions as $key => $ext_description)
     {
-      $ext_descriptions[$key]['description'] = strip_tags(stripslashes($ext_description['description']));
+      $ext_descriptions[$key]['description'] = strip_tags((string)$ext_description['description']);
     }
 
     $json_descriptions = json_encode($ext_descriptions, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -186,14 +186,12 @@ if (isset($_GET['eid']) && 1 == count($_GET))
     $template->assign(
       array(
         'extension_id' => $current_extension_page_id,
-        'extension_name' => htmlspecialchars(strip_tags(stripslashes($data['name']))),
+        'extension_name' => htmlspecialchars(strip_tags($data['name'])),
         'descriptions' =>$ext_descriptions,
         'json_descriptions' => $escaped_json_descriptions,
         'default_description' =>
         htmlspecialchars(
-          stripslashes(
-            str_replace('"', "'", $data['default_description'])
-          )
+          str_replace('"', "'", (string)$data['default_description'])
         ),
         'authors' => $authors,
         'first_date' => l10n('no revision yet'),
@@ -524,7 +522,7 @@ SELECT
 
         foreach ($rev_descriptions as &$rev_description)
         {
-          $rev_description['description'] = strip_tags(stripslashes($rev_description['description']));
+          $rev_description['description'] = strip_tags((string)$rev_description['description']);
         }
 
         $json_rev_descriptions = json_encode($rev_descriptions, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -553,9 +551,7 @@ SELECT
             'rev_descriptions' => $rev_descriptions,
             'rev_json_descriptions' => $escaped_json_rev_descriptions,
             'rev_default_description' =>
-              htmlspecialchars(
-                stripslashes($row['default_description'])
-              ),
+              htmlspecialchars((string)$row['default_description']),
             'can_modify' => $page['user_can_modify'],
             'u_modify' => 'revision_mod.php?rid='.$row['id_revision'],
             'DELETE_REVISION' => 'revision_del.php?rid='.$row['id_revision'],

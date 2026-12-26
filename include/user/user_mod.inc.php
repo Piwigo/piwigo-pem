@@ -40,8 +40,8 @@ SELECT '.$conf['user_fields']['id'].' AS id
     else
     {
       $data = array(
-        'username'         => pwg_db_real_escape_string($_POST['user_name']),
-        'mail_address'     => pwg_db_real_escape_string($_POST['user_email']),
+        'username'         => $_POST['user_name'],
+        'mail_address'     => $_POST['user_email'],
         // never trust the user_id of the form: a user can only edit their own account
         'id'               => $user['id'],
       );

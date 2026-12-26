@@ -77,7 +77,7 @@ DELETE
         }
         if ($lang_id == $def_language)
         {
-          $new_default_lang = pwg_db_real_escape_string($desc);
+          $new_default_desc = $desc;
         }
         else
         {
@@ -86,7 +86,7 @@ DELETE
             array(
               'idx_revision'  => $_POST['revision_id'],
               'idx_language'   => $lang_id,
-              'description'    => pwg_db_real_escape_string($desc),
+              'description'    => $desc,
               )
             );
         }
@@ -603,7 +603,7 @@ UPDATE '.PEM_REV_TABLE.'
               array(
                 'id_revision'    => $_POST['rid'],
                 'version'        => pwg_db_real_escape_string($_POST['revision_version']),
-                'description'    => pwg_db_real_escape_string($_POST['revision_descriptions'][$_POST['default_description']]),
+                'description'    => $_POST['revision_descriptions'][$_POST['default_description']],
                 'idx_language'   => pwg_db_real_escape_string($_POST['default_description']),
                 'author'         => isset($_POST['author']) ? pwg_db_real_escape_string($_POST['author']) : $revision_infos_of[$_POST['rid']]['author'],
                 ),
@@ -623,7 +623,7 @@ DELETE
             'version'        => pwg_db_real_escape_string($_POST['revision_version']),
             'idx_extension'  => $_GET['eid'],
             'date'           => time(),
-            'description'    => pwg_db_real_escape_string($_POST['revision_descriptions'][$_POST['default_description']]),
+            'description'    => $_POST['revision_descriptions'][$_POST['default_description']],
             'idx_language'   => pwg_db_real_escape_string($_POST['default_description']),
             'url'            => $archive_name,
             'author'         => isset($_POST['author']) ? pwg_db_real_escape_string($_POST['author']) : $user['id'],
@@ -794,7 +794,7 @@ SELECT id_revision,
             array(
               'idx_revision'  => $_POST['rid'],
               'idx_language'   => $lang_id,
-              'description'    => pwg_db_real_escape_string($desc),
+              'description'    => $desc,
               )
             );
         }

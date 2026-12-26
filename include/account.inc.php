@@ -125,7 +125,7 @@ SELECT
         {
           $extension = array(
             'id' => $extension_id,
-            'name' =>htmlspecialchars(strip_tags(stripslashes($extension_infos_of[$extension_id]['name']))),
+            'name' =>htmlspecialchars(strip_tags($extension_infos_of[$extension_id]['name'])),
             'category' => isset($category_of_extension[$extension_id]['default_name']) ? $category_of_extension[$extension_id]['default_name'] : '' ,
             'rating_score' => generate_static_stars($extension_infos_of[$extension_id]['rating_score'],0),
             'rating_score_not_formatted' => $extension_infos_of[$extension_id]['rating_score'] ?? 0,

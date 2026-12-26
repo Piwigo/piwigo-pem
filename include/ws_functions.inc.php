@@ -435,9 +435,7 @@ function ws_pem_extensions_get_list($params, &$service)
         'nb_reviews' => !empty($extension_infos_of[$extension_id]['nb_reviews']) ? sprintf(l10n('%d reviews'), $extension_infos_of[$extension_id]['nb_reviews']) : null,
         'about' => nl2br(
           htmlspecialchars(
-            strip_tags(
-              stripslashes($extension_infos_of[$extension_id]['description'])
-            )
+            strip_tags((string)$extension_infos_of[$extension_id]['description'])
           )
         ),
         'authors' => array_combine($authors, get_author_name($authors)),
@@ -448,9 +446,7 @@ function ws_pem_extensions_get_list($params, &$service)
         'description' => 
         nl2br(
           htmlspecialchars(
-            strip_tags(
-              stripslashes($revision_infos_of[$revision_id]['description'])
-            )
+            strip_tags((string)$revision_infos_of[$revision_id]['description'])
           )
         ),
         'date' => date('Y-m-d', $revision_infos_of[$revision_id]['date']),

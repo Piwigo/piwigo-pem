@@ -104,7 +104,7 @@ SELECT MAX(`rank`) AS current_rank
       }
 
       $insert = array(
-        'name'            => pwg_db_real_escape_string($_POST['link_name']),
+        'name'            => $_POST['link_name'],
         'url'             => pwg_db_real_escape_string($_POST['link_url']),
         'rank'            => $current_rank + 1,
         'idx_extension'   => $_GET['eid'],
@@ -163,7 +163,7 @@ SELECT id_link
       }
 
       $data = array(
-        'name'            => pwg_db_real_escape_string($_POST['link_name']),
+        'name'            => $_POST['link_name'],
         'url'             => pwg_db_real_escape_string($_POST['link_url']),
         'idx_extension'   => $_GET['eid'],
         'id_link'         => pwg_db_real_escape_string($_POST['link_id']),

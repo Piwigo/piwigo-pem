@@ -112,7 +112,6 @@ WHERE id_extension = '.$pem_spotlight_extensions[$category['cid']].'
   $categories[$i]['spotlight_extension'] = null;
   if (isset($pem_spotlight_extensions[$category['cid'] ])) {
     $categories[$i]['spotlight_extension'] = $pem_spotlight_extensions[ $category['cid'] ];
-    $categories[$i]['spotlight_extension']['description'] = stripslashes($categories[$i]['spotlight_extension']['description']);
 
     //Get screenshot info
     $screenshot_infos = get_extension_screenshot_infos(
@@ -149,7 +148,6 @@ SELECT
     $categories[$i]['highest_rated_extension'] = null;
 
     $categories[$i]['highest_rated_extension'] = $pem_highest_rated_extensions[ $category['cid'] ];
-    $categories[$i]['highest_rated_extension']['description'] = stripslashes($categories[$i]['highest_rated_extension']['description']);
     $categories[$i]['highest_rated_extension']['stars'] = generate_static_stars(
       $pem_highest_rated_extensions[$category['cid']]['rating_score'],false
     );
@@ -201,7 +199,6 @@ FROM '.PEM_REV_TABLE.' AS r
   //Set most downloaded
     $categories[$i]['most_downloaded_extension'] = null;
     $categories[$i]['most_downloaded_extension'] = $pem_most_downloaded_extensions[$category['cid']];
-    $categories[$i]['most_downloaded_extension']['description'] = stripslashes($categories[$i]['most_downloaded_extension']['description']);
 
 
     //Get screenshot info
@@ -231,7 +228,6 @@ FROM '.PEM_REV_TABLE.' AS r
   $categories[$i]['most_recent_extension'] = null;
   if (isset($pem_most_recent_extensions[$category['cid'] ])) {
     $categories[$i]['most_recent_extension'] = $pem_most_recent_extensions[ $category['cid'] ];
-    $categories[$i]['most_recent_extension']['description'] = stripslashes($categories[$i]['most_recent_extension']['description']);
 
 
     //Get screenshot info

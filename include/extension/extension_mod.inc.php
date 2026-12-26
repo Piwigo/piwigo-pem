@@ -84,7 +84,7 @@ DELETE
       }
       if ($lang_id == $def_language)
       {
-        $new_default_desc = pwg_db_real_escape_string($desc);
+        $new_default_desc = $desc;
       }
       else
       {
@@ -93,7 +93,7 @@ DELETE
           array(
             'idx_extension'  => $current_extension_page_id,
             'idx_language'   => $lang_id,
-            'description'    => pwg_db_real_escape_string($desc),
+            'description'    => $desc,
             )
           );
       }
@@ -180,8 +180,8 @@ UPDATE '.PEM_EXT_TABLE.'
         // Update the extension
         $query = '
 UPDATE '.PEM_EXT_TABLE.'
-SET name = \''. pwg_db_real_escape_string($_POST['extension_name']) .'\',
-    description = \''. pwg_db_real_escape_string($_POST['extension_descriptions'][$_POST['default_description']]) .'\',
+SET name = \''. $_POST['extension_name'] .'\',
+    description = \''. $_POST['extension_descriptions'][$_POST['default_description']] .'\',
     idx_language = '. pwg_db_real_escape_string($_POST['default_description']) .'
 WHERE id_extension = '.$current_extension_page_id.'
 ;';
@@ -247,7 +247,7 @@ WHERE idx_extension = '.$current_extension_page_id.'
       // retrieve the insert id
       $insert = array(
         'idx_user'   => $user['id'],
-        'name'         => pwg_db_real_escape_string($_POST['extension_name']),
+        'name'         => $_POST['extension_name'],
         'description'  => 'Default description',
         'idx_language' => '5',
         );
@@ -272,7 +272,7 @@ WHERE idx_extension = '.$current_extension_page_id.'
           array(
             'idx_extension'  => $current_extension_page_id,
             'idx_language'   => $lang_id,
-            'description'    => pwg_db_real_escape_string($desc),
+            'description'    => $desc,
             )
           );
       }

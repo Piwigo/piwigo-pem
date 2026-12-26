@@ -32,7 +32,8 @@ function pem_clean_name($text)
  */
 function pem_clean_post()
 {
-  // Piwigo has already applied addslashes on $_POST
+  // Piwigo has already applied addslashes on $_POST: never call
+  // pwg_db_real_escape_string on these texts, they would be escaped twice
   foreach (array('extension_name', 'link_name', 'revision_version') as $field)
   {
     if (isset($_POST[$field]) and is_string($_POST[$field]))
