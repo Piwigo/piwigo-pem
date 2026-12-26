@@ -115,6 +115,11 @@ Revisions
   height:90%;
 }
 
+/* do not hide the top of the revision behind the sticky bar */
+#single_view .changelogRevision{
+  scroll-margin-top:90px;
+}
+
 #single_view .changelogRevision.card p{
   margin-bottom:0;
 }

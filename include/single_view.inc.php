@@ -1,5 +1,6 @@
 <?php
-if (isset($_GET['eid']) && 1 == count($_GET))
+// other parameters are ignored: some websites add their own to the links
+if (isset($_GET['eid']))
 {
   global $conf, $user;
 
@@ -520,6 +521,13 @@ SELECT
         $json_rev_descriptions = json_encode($rev_descriptions, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $escaped_json_rev_descriptions = htmlspecialchars($json_rev_descriptions, ENT_QUOTES, 'UTF-8');
 
+        // index.php?eid=12&rid=34 opens the page on this revision
+        $is_linked_revision = isset($_GET['rid']) && $row['id_revision'] == $_GET['rid'];
+        if ($is_linked_revision)
+        {
+          $template->assign('linked_revision_id', $row['id_revision']);
+        }
+
         $tpl_revisions[] = array(
             'id' => $row['id_revision'],
             'version' => $row['version'],
@@ -547,7 +555,7 @@ SELECT
             'can_modify' => $page['user_can_modify'],
             'u_modify' => 'revision_mod.php?rid='.$row['id_revision'],
             'DELETE_REVISION' => 'revision_del.php?rid='.$row['id_revision'],
-            'expanded' => isset($_GET['rid']) && $row['id_revision'] == $_GET['rid'],
+            'expanded' => $is_linked_revision,
             'downloads' => isset($downloads_of_revision[$row['id_revision']]) ? 
                             $downloads_of_revision[$row['id_revision']] : 0,
             'can_be_deleted' => can_revision_be_deleted($row['id_revision']),

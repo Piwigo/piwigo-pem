@@ -484,6 +484,13 @@
   const VERSIONS_PWG =  {if isset($VERSIONS_PWG)}{json_encode($VERSIONS_PWG)}{else}null{/if};
   const ALL_LANGUAGES = {if isset($all_languages)}{json_encode($all_languages)}{else}null{/if};
   const extensions_languages_ids = {if isset($extensions_languages_ids)}{json_encode($extensions_languages_ids)}{else}null{/if};
+{* do not hide the message displayed at the top of the page *}
+{if isset($linked_revision_id) and !isset($MESSAGE)}
+
+  window.addEventListener('load', function() {
+    document.getElementById('rev{$linked_revision_id}').scrollIntoView();
+  });
+{/if}
 </script>
 
 <script src="{$PEM_ROOT_URL_PLUGINS}template/js/single_view.js" require="jquery"></script>
