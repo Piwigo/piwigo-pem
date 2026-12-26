@@ -18,8 +18,8 @@
           </div>
         </div>
         <div class="col-md-8">
-          <h3>{$CATEGORY.spotlight_extension.name}</h3>
-          <p class="description">{$CATEGORY.spotlight_extension.description}</p>
+          <h3>{$CATEGORY.spotlight_extension.name|escape:'html'}</h3>
+          <p class="description">{$CATEGORY.spotlight_extension.description|escape:'html'}</p>
         </div>
         <div class="col-md-2 col-md-2 d-flex justify-content-between flex-column align-items-end">
           <span class="badge spotlighted-badge blue-badge">Spotlighted</span>

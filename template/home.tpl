@@ -53,9 +53,9 @@
                 <div class="col-7 d-flex info-column align-content-between flex-wrap">
                   <div class="col-12">
                     <a href="{$PEM_ROOT_URL}index.php?eid={$category.spotlight_extension.eid}">
-                      <h5 class='extension-name' >{$category.spotlight_extension.name}</h5>
+                      <h5 class='extension-name' >{$category.spotlight_extension.name|escape:'html'}</h5>
                     </a>
-                    <p class='description'>{$category.spotlight_extension.description}</p>
+                    <p class='description'>{$category.spotlight_extension.description|escape:'html'}</p>
                   </div>
                   <div class="col-12 d-flex justify-content-end">
                     <a class="btn btn-tertiary" href="{$PEM_ROOT_URL}index.php?eid={$category.spotlight_extension.eid}">{'See'|translate} <i class="icon-chevron-right"></i></a>
@@ -88,9 +88,9 @@
                   <div class="col-7 d-flex info-column align-content-between flex-wrap">
                     <div class="col-12">
                       <a href="{$PEM_ROOT_URL}index.php?eid={$category.highest_rated_extension.eid}">
-                        <h5 class='extension-name'>{$category.highest_rated_extension.name}</h5>
+                        <h5 class='extension-name'>{$category.highest_rated_extension.name|escape:'html'}</h5>
                       </a>
-                      <p class='description' >{$category.highest_rated_extension.description}</p>
+                      <p class='description' >{$category.highest_rated_extension.description|escape:'html'}</p>
                       <div class='rating_score'>
                         {$category.highest_rated_extension.stars} <span>({$category.highest_rated_extension.nb_ratings})</span>
                       </div>
@@ -125,9 +125,9 @@
                   <div class="col-7 d-flex info-column align-content-between flex-wrap">
                     <div class="col-12">
                       <a href="{$PEM_ROOT_URL}index.php?eid={$category.most_downloaded_extension.eid}">
-                        <h5 class='extension-name'>{$category.most_downloaded_extension.name}</h5>
+                        <h5 class='extension-name'>{$category.most_downloaded_extension.name|escape:'html'}</h5>
                       </a>
-                      <p class='description' >{$category.most_downloaded_extension.description}</p>
+                      <p class='description' >{$category.most_downloaded_extension.description|escape:'html'}</p>
                       <div class='number_of_downloads'>
                         <i class='icon-download'>{$category.most_downloaded_extension.download_count}</i>
                       </div>
@@ -159,9 +159,9 @@
                   <div class="col-7 d-flex info-column align-content-between flex-wrap">
                     <div class="col-12">
                       <a href="{$PEM_ROOT_URL}index.php?eid={$category.most_recent_extension.eid}">
-                        <h5 class='extension-name'>{$category.most_recent_extension.name}</h5>
+                        <h5 class='extension-name'>{$category.most_recent_extension.name|escape:'html'}</h5>
                       </a>
-                      <p class='description' >{$category.most_recent_extension.description}</p>
+                      <p class='description' >{$category.most_recent_extension.description|escape:'html'}</p>
                       <div class='lat_updated'>
                         {$category.most_recent_extension.formatted_date}
                         <span class='badge blue-badge'>{$category.most_recent_extension.time_since}</span>

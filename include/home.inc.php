@@ -18,6 +18,7 @@ $pem_most_recent_extensions_ids = implode(",", array_values($pem_most_recent_ext
 
 $query = '
 SELECT
+    r.id_revision AS rid,
     r.idx_extension AS eid,
     c.idx_category AS cid,
     r.date,
@@ -241,6 +242,47 @@ FROM '.PEM_REV_TABLE.' AS r
     }
   }
 
+}
+
+/**
+ * Use descriptions in the language of the user, if available. For most recent
+ * extensions, this is the description of the revision.
+ */
+$extension_ids = array();
+$revision_ids = array();
+foreach ($categories as $category)
+{
+  foreach (array('spotlight_extension', 'highest_rated_extension', 'most_downloaded_extension') as $block)
+  {
+    if (isset($category[$block]['eid']))
+    {
+      $extension_ids[] = $category[$block]['eid'];
+    }
+  }
+
+  if (isset($category['most_recent_extension']['rid']))
+  {
+    $revision_ids[] = $category['most_recent_extension']['rid'];
+  }
+}
+
+$extension_infos_of = !empty($extension_ids) ? get_extension_infos_of(array_unique($extension_ids)) : array();
+$revision_infos_of = !empty($revision_ids) ? get_revision_infos_of($revision_ids) : array();
+
+foreach ($categories as $i => $category)
+{
+  foreach (array('spotlight_extension', 'highest_rated_extension', 'most_downloaded_extension') as $block)
+  {
+    if (isset($category[$block]['eid']))
+    {
+      $categories[$i][$block]['description'] = strip_tags((string)$extension_infos_of[ $category[$block]['eid'] ]['description']);
+    }
+  }
+
+  if (isset($category['most_recent_extension']['rid']))
+  {
+    $categories[$i]['most_recent_extension']['description'] = strip_tags((string)$revision_infos_of[ $category['most_recent_extension']['rid'] ]['description']);
+  }
 }
 
 $template->assign(

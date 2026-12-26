@@ -54,19 +54,14 @@ SELECT
 
     if ( 8 != $current_category_page_id)
     {
-      $query = '
-SELECT
-    id_extension AS eid,
-    name,
-    description
-  FROM '.PEM_EXT_TABLE.'
-  WHERE id_extension = ('.$pem_spotlight_extensions_ids[$current_category_page_id].')
-;';
-      
-      $result= query2array($query);
-      
-      $current_category_page_info['spotlight_extension'] = $result[0];
-      $current_category_page_info['spotlight_extension']['description'] = strip_tags((string)$current_category_page_info['spotlight_extension']['description']);
+      // the description is in the language of the user, if available
+      $extension_infos = get_extension_infos_of($pem_spotlight_extensions_ids[$current_category_page_id]);
+
+      $current_category_page_info['spotlight_extension'] = array(
+        'eid' => $extension_infos['id_extension'],
+        'name' => $extension_infos['name'],
+        'description' => strip_tags((string)$extension_infos['description']),
+      );
 
       //Get screenshot info
       $screenshot_infos = get_extension_screenshot_infos(

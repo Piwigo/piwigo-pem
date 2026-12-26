@@ -15,9 +15,9 @@ function get_user_lang_id()
   ;';
   
   $result = pwg_db_fetch_assoc(pwg_query($query));
-  $id_lang = $result['id_language'];
 
-  return $id_lang;
+  // 0 if the language does not exist in PEM: default texts are used
+  return (int)($result['id_language'] ?? 0);
 }
 
 /* this file contains all functions for extensions management */

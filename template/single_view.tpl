@@ -188,7 +188,7 @@
   {foreach from=$descriptions item=description}
     {if $CURRENT_LANG == $description.id_lang && !is_null($description.description)}
       <div class="extension_description_container short">
-        <p class="extension_description">{$default_description|nl2br}</p>
+        <p class="extension_description">{$description.description|escape:'html'|nl2br}</p>
         <span class="read-more" onclick="toggleDescription()">{'Read more ...'|translate}</span>
         <span class="read-less" onclick="toggleDescription()">{'Read less'|translate}</span>
       </div>
@@ -424,7 +424,7 @@
       {foreach from=$rev.rev_descriptions item=rev_desc}
         {if $CURRENT_LANG == $rev_desc.id_lang && !is_null($rev_desc.description)}
           
-            <p class="revision_description">{$rev_desc.description|nl2br}</p>
+            <p class="revision_description">{$rev_desc.description|escape:'html'|nl2br}</p>
           
             {assign var="default" value=false}
             {break}
