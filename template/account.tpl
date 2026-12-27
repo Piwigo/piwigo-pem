@@ -151,7 +151,9 @@
   
 </div>
 
+{if isset($PEM_USER_EDIT_INFO_FORM)}
 {$PEM_USER_EDIT_INFO_FORM}
+{/if}
 {$PEM_ADD_EXT_FORM}
 
 {combine_script id='jquery.confirm' load='footer' require='jquery' path='vendor/js/jquery-confirm.min.js'}

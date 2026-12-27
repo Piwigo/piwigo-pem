@@ -191,6 +191,17 @@ SELECT
 
     $current_user_page_infos['nb_extensions'] = count($extension_ids);
 
+    // the email is private: only for the form displayed to the user on their own page
+    if (!empty($page['user_can_modify']))
+    {
+      $query = '
+SELECT '.$conf['user_fields']['email'].' AS email
+  FROM '.USERS_TABLE.'
+  WHERE '.$conf['user_fields']['id'].' = '.$user['id'].'
+;';
+      list($current_user_page_infos['email']) = pwg_db_fetch_row(pwg_query($query));
+    }
+
     $query ='
 SELECT 
   `occured_on`
@@ -255,8 +266,11 @@ SELECT
     $template->assign('language_options', $language_options);
 
     // Assign template for edit user info modal
-    $template->set_filename('pem_user_edit_info_form', realpath(PEM_PATH . 'template/modals/user_edit_info_form.tpl'));
-    $template->assign_var_from_handle('PEM_USER_EDIT_INFO_FORM', 'pem_user_edit_info_form');
+    if (!empty($page['user_can_modify']))
+    {
+      $template->set_filename('pem_user_edit_info_form', realpath(PEM_PATH . 'template/modals/user_edit_info_form.tpl'));
+      $template->assign_var_from_handle('PEM_USER_EDIT_INFO_FORM', 'pem_user_edit_info_form');
+    }
 
     // Assign template for new extension modal
     $template->set_filename('pem_add_ext_form', realpath(PEM_PATH . 'template/modals/add_ext_form.tpl'));
