@@ -362,7 +362,9 @@ SELECT
       $url = $git_url;
     }
 
-    if ($show_repo_infos)
+    // only displayed in the SVN/Git configuration form: never run a command on the
+    // server for a simple visitor
+    if ($show_repo_infos and $page['user_can_modify'])
     {
       exec($conf['svn_path'].' info '.escapeshellarg($url), $svn_infos);
 
