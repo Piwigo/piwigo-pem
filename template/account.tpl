@@ -7,7 +7,7 @@
 <div class="container" id="profile">
 
 {if isset($MESSAGE)}
-<div class="alert {if $MESSAGE_TYPE == "success"}alert-success{/if} mt-3" role="alert">
+<div class="alert {if $MESSAGE_TYPE == "success"}alert-success{else if $MESSAGE_TYPE == "error"}alert-danger{/if} mt-3" role="alert">
   <span>{$MESSAGE}</span><br>
 </div>
 {/if}

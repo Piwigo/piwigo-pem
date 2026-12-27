@@ -47,6 +47,7 @@
             </div>
 
             <input type="hidden" name="pem_action" value="edit_authors">
+            <input type="hidden" name="pwg_token" value="{$PWG_TOKEN}">
 
             <div class="modal-footer mt-3">
               <button type="button" class="btn btn-tertiary small-btn" data-bs-dismiss="modal">{'Close'|translate}</button>

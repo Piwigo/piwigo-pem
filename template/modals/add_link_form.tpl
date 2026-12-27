@@ -33,6 +33,7 @@
             </div>
 
             <input type="hidden" name="pem_action" value="add_link">
+            <input type="hidden" name="pwg_token" value="{$PWG_TOKEN}">
 
             <div class="modal-footer">
               <button type="button" class="btn btn-tertiary small-btn" data-bs-dismiss="modal">{'Close'|translate}</button>

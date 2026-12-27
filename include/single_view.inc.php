@@ -103,7 +103,6 @@ if (isset($_GET['eid']))
         'current_user_id' => $user['id'],
         'current_user_name' => get_author_name($user['id']),
         'add_current_user' => $add_current_user,
-        'PWG_TOKEN' => get_pwg_token(),
       )
     );
 

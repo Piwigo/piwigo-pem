@@ -176,6 +176,7 @@ function pem_load_header()
       'PEM_ROOT_URL_PLUGINS' => $pem_root_url_pem,
       'URL' => pem_get_page_urls(),
       'PEM_DOMAIN_PREFIX' => $page['porg_domain_prefix'],
+      'PWG_TOKEN' => get_pwg_token(),
     )
   );
 }
@@ -186,6 +187,12 @@ function pem_load_header()
 add_event_handler('init', 'pem_load_content');
 function pem_load_content(){
   global $template, $lang, $user, $page, $lang_info, $conf;
+
+  // all the forms of PEM have a pem_action: check the token here, once for all
+  if (isset($_POST['pem_action']))
+  {
+    check_pwg_token();
+  }
 
   $meta_title = null;
   $meta_description = null;
