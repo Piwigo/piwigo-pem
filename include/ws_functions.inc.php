@@ -690,10 +690,10 @@ SELECT
     name,
     SUM(nb_downloads) AS download_count,
     extensions.description
-  FROM piwigo_pem_pem_revisions AS revisions
-    LEFT JOIN piwigo_pem_pem_extensions AS extensions
+  FROM '.PEM_REV_TABLE.' AS revisions
+    LEFT JOIN '.PEM_EXT_TABLE.' AS extensions
     ON revisions.idx_extension = extensions.id_extension
-      left JOIN piwigo_pem_pem_extensions_categories AS categories
+      left JOIN '.PEM_EXT_CAT_TABLE.' AS categories
       ON extensions.id_extension = categories.idx_extension
       WHERE categories.idx_category = '.$category_id.'
   GROUP BY revisions.idx_extension
@@ -748,10 +748,10 @@ SELECT
     name,
     revisions.date,
     extensions.description
-  FROM piwigo_pem_pem_revisions AS revisions
-    LEFT JOIN piwigo_pem_pem_extensions AS extensions
+  FROM '.PEM_REV_TABLE.' AS revisions
+    LEFT JOIN '.PEM_EXT_TABLE.' AS extensions
     ON revisions.idx_extension = extensions.id_extension
-      LEFT JOIN piwigo_pem_pem_extensions_categories AS categories
+      LEFT JOIN '.PEM_EXT_CAT_TABLE.' AS categories
       ON extensions.id_extension = categories.idx_extension
       WHERE categories.idx_category = '.$category_id.'
   ORDER BY revisions.date DESC 
