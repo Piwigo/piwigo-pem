@@ -1154,8 +1154,6 @@ function get_filtered_extension_ids($filter) {
   }
   
   if (isset($filter['tag_ids'])) {
-    $filter['tag_ids'] = explode(',',$filter['tag_ids'][0]);
-
     $filtered_sets['tag_ids'] = get_extension_ids_for_tags(
       $filter['tag_ids'],
       $filter['tag_mode']

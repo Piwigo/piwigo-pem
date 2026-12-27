@@ -220,12 +220,12 @@ function createFilterString()
 
   // Get author(s) value
   if(filter_authors !== null){
-  filters += '&filter_authors=' + filter_authors
+  filters += '&filter_authors[]=' + filter_authors.split(',').join('&filter_authors[]=')
   }
 
   // Get tag(s) value
   if(filter_tags !== null){
-  filters += '&filter_tags=' + filter_tags
+  filters += '&filter_tags[]=' + filter_tags.split(',').join('&filter_tags[]=')
   }
 
   // Get user input value

@@ -48,11 +48,13 @@ function pem_ws_add_methods($arr)
         'info'=>'a piwigo version id',
       ),
       'filter_authors' => array(
-        'flags'=>WS_PARAM_OPTIONAL,
+        'flags'=>WS_PARAM_OPTIONAL|WS_PARAM_FORCE_ARRAY,
+        'type'=>WS_TYPE_ID,
         'info'=>'array of user ids',
       ),
       'filter_tags' => array(
         'flags'=>WS_PARAM_OPTIONAL|WS_PARAM_FORCE_ARRAY,
+        'type'=>WS_TYPE_ID,
         'info'=>'array of tag ids',
       ),
       'filter_search' => array(
@@ -313,12 +315,12 @@ function ws_pem_extensions_get_list($params, &$service)
     $filter['id_version'] = $params['filter_version'];
   }
 
-  if (isset($params['filter_authors']))
+  if (!empty($params['filter_authors']))
   {
-    $filter['user_ids'] = explode(",", $params['filter_authors']);
+    $filter['user_ids'] = $params['filter_authors'];
   }
   
-  if (isset($params['filter_tags']))
+  if (!empty($params['filter_tags']))
   {
     $filter['tag_ids'] = $params['filter_tags'];
     $filter['tag_mode'] = 'and';
