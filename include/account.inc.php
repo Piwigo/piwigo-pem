@@ -209,10 +209,33 @@ SELECT
       $current_user_page_infos['last_activity_since'] = time_since(strtotime($result[0]), $stop ='day');
     }
 
+    // the last publication request is visible by its author and the admins. Once
+    // accepted, the extension itself is displayed.
+    $publication_request = null;
+    if (
+      !empty(conf_get_param('pem_authors_group_id', null))
+      and (is_admin() or $user['id'] == $current_user_page_id)
+    )
+    {
+      $publication_request = pem_get_last_request($current_user_page_id);
+
+      if (isset($publication_request) and 'accepted' == $publication_request['state'])
+      {
+        $publication_request = null;
+      }
+
+      if (isset($publication_request))
+      {
+        $publication_request['formatted_date'] = format_date($publication_request['created_on']);
+      }
+    }
+
     $template->assign(
       array(
         'USER' => $current_user_page_infos,
         'can_modify' => isset($page['user_can_modify']) ? $page['user_can_modify'] : false ,
+        'can_create_extension' => pem_can_create_extension($user['id']),
+        'publication_request' => $publication_request,
       )
     );
 

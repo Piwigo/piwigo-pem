@@ -36,6 +36,7 @@ $template->assign(
     'USER_STATUS' => $user['status'],
     'USER_USERNAME' => $user['username'],
     'all_languages' => get_all_ext_languages(),
+    'NB_PENDING_REQUESTS' => is_admin() ? pem_get_nb_pending_requests() : 0,
   )
 );
 

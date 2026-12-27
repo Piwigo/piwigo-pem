@@ -191,6 +191,60 @@ function pem_ws_add_methods($arr)
     'Delete a revision associated to an extension'
   );
 
+  $service->addMethod(
+    'pem.requests.process',
+    'ws_pem_requests_process',
+    array(
+      'request_id' => array('type'=>WS_TYPE_ID),
+      'state' => array('info'=>'accepted, rejected'),
+      'reason' => array(
+        'default'=>'',
+        'info'=>'only for a rejection, sent by email to the user',
+      ),
+      'pwg_token' =>  array(),
+    ),
+    'Accept or reject a publication request.',
+    null,
+    array('admin_only'=>true, 'post_only'=>true)
+  );
+
+}
+
+/**
+ * Accept or reject a publication request
+ */
+function ws_pem_requests_process($params, &$service)
+{
+  if (get_pwg_token() != $params['pwg_token'])
+  {
+    return new PwgError(403, 'Invalid security token');
+  }
+
+  if (!in_array($params['state'], array('accepted', 'rejected'), true) or !is_string($params['reason']))
+  {
+    return new PwgError(WS_ERR_INVALID_PARAM, 'Invalid state or reason');
+  }
+
+  if (is_null(pem_get_authors_group_name()))
+  {
+    return new PwgError(WS_ERR_INVALID_PARAM, 'Invalid $conf[\'pem_authors_group_id\']');
+  }
+
+  // Piwigo has already applied addslashes on $_POST
+  $reason = 'rejected' == $params['state'] ? stripslashes($params['reason']) : '';
+  // Piwigo uses utf8mb3: a 4-byte character (emoji) would make the query fail
+  $reason = trim((string)preg_replace('/[\x{10000}-\x{10FFFF}]/u', '', $reason));
+
+  $output = pem_process_request($params['request_id'], $params['state'], $reason);
+
+  if (false === $output)
+  {
+    return new PwgError(404, 'This request does not exist or is already processed');
+  }
+
+  $output['nb_pending'] = pem_get_nb_pending_requests();
+
+  return $output;
 }
 
 /**

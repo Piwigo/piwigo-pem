@@ -6,7 +6,7 @@ Description: Piwigo extension manager
 Plugin URI: 
 Author: HWFord
 Author URI: https://github.com/HWFord
-Has Settings: false
+Has Settings: true
 */
 
 defined('PHPWG_ROOT_PATH') or die('Hacking attempt!');
@@ -54,6 +54,28 @@ include_once(PEM_PATH . 'include/constants.inc.php');
  */
 add_event_handler('ws_add_methods', 'pem_ws_add_methods');
 include_once(PEM_PATH . 'include/ws_functions.inc.php');
+
+/**
+ * On the administration home page, tell that publication requests are pending
+ */
+add_event_handler('loc_end_intro', 'pem_loc_end_intro');
+function pem_loc_end_intro()
+{
+  global $page;
+
+  $nb_requests = pem_get_nb_pending_requests();
+
+  if ($nb_requests > 0)
+  {
+    load_language('common.lang', PEM_PATH);
+
+    $page['messages'][] = sprintf(
+      'PEM <i class="icon-puzzle"></i> <a href="%s">%s <i class="icon-right"></i></a>',
+      get_root_url().'admin.php?page=plugin-piwigo_pem-pending',
+      l10n_dec('%d publication request pending', '%d publication requests pending', $nb_requests)
+    );
+  }
+}
 
 /**
  * Use plugin tpl for identification, register, password

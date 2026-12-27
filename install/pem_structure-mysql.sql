@@ -147,6 +147,30 @@ CREATE TABLE IF NOT EXISTS `pem_links` (
 ) ENGINE=MyISAM;
 
 --
+-- Table structure for table `pem_publication_requests`
+--
+
+CREATE TABLE IF NOT EXISTS `pem_publication_requests` (
+  `id_request` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `idx_user` int(11) NOT NULL,
+  `extension_name` varchar(255) NOT NULL,
+  `idx_category` int(11) NOT NULL,
+  `description` text NOT NULL,
+  `idx_language` int(11) NOT NULL,
+  `repository_type` enum('git','svn') NOT NULL,
+  `repository_url` varchar(255) NOT NULL,
+  `state` enum('pending','accepted','rejected') NOT NULL DEFAULT 'pending',
+  `created_on` datetime NOT NULL,
+  `processed_on` datetime DEFAULT NULL,
+  `processed_by` int(11) DEFAULT NULL,
+  `reason` text DEFAULT NULL,
+  `idx_extension` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id_request`),
+  KEY `idx_user` (`idx_user`),
+  KEY `state` (`state`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+--
 -- Table structure for table `pem_rates`
 --
 

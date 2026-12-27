@@ -111,6 +111,7 @@ class piwigo_pem_maintain extends PluginMaintain
       'hosting_details',
       'languages',
       'links',
+      'publication_requests',
       'rates',
       'reviews',
       'revisions',

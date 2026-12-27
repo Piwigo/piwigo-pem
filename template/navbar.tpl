@@ -42,3 +42,10 @@
   </div>
 </nav>
 
+{if $NB_PENDING_REQUESTS > 0}
+<div class="container">
+  <div class="alert alert-warning mt-3 mb-0" role="alert">
+    <a class="alert-link" href="{$PEM_ROOT_URL}admin.php?page=plugin-piwigo_pem-pending">{$NB_PENDING_REQUESTS|translate_dec:'%d publication request pending':'%d publication requests pending'}</a>
+  </div>
+</div>
+{/if}

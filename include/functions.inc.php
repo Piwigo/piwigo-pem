@@ -327,7 +327,8 @@ function notify_mattermost($message)
     'channel' => $conf['mattermost_channel'],
   );
 
-  $payload = 'payload='.json_encode($mattermost_data);
+  // the message may contain "&", "+" or "%": without urlencode, it would be truncated
+  $payload = 'payload='.urlencode(json_encode($mattermost_data, JSON_INVALID_UTF8_SUBSTITUTE));
 
   $ch = curl_init($conf['mattermost_webhook_url']);
   curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");

@@ -70,10 +70,30 @@
           <h4 class="d-inline-block m-0">{'Extensions'|translate}</h4>
           <span class="badge blue-badge d-inline">{$USER.nb_extensions}</span>
         </div>
-{if $can_modify == true}
+{if $can_modify == true and !(isset($publication_request) and 'pending' == $publication_request.state)}
         <button data-bs-toggle="modal" data-bs-target="#addExtModal" class="btn btn-primary align-middle">{'Add an extension'|translate}</button>
 {/if}
       </div>
+{if isset($publication_request)}
+      <div class="col-12 mt-4">
+        <div class="alert {if 'pending' == $publication_request.state}alert-warning{else}alert-secondary{/if} mb-0">
+          <strong>{$publication_request.extension_name|escape:html}</strong><br>
+          <span class="text-break">{$publication_request.repository_url|escape:html}</span>
+          <p class="mt-2 mb-0">
+            {'Request sent on %s'|translate:$publication_request.formatted_date}
+  {if 'pending' == $publication_request.state}
+            <br>{'Waiting for validation. You will receive an email once your extension is created.'|translate}
+  {else}
+            <br><strong>{'Request rejected'|translate}</strong>
+    {if !empty($publication_request.reason)}
+            <br><span class="text-break" style="white-space: pre-line">{$publication_request.reason|escape:html}</span>
+    {/if}
+            <br><a href="/contact">{'Contact us'|translate}</a>
+  {/if}
+          </p>
+        </div>
+      </div>
+{/if}
 {if isset($extensions) || isset($other_extensions)}
       <div class="col-12 my-5">
         <table class="table table-striped">

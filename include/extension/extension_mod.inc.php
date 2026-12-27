@@ -136,6 +136,22 @@ UPDATE '.PEM_EXT_TABLE.'
       unset($_POST);
     }
   }
+  // Form submitted by a user who can't create extensions yet
+  else if ('request_publication' == $_POST['pem_action'])
+  {
+    list($message, $message_type) = pem_request_publication();
+
+    $template->assign(
+      array(
+        'MESSAGE' => $message,
+        'MESSAGE_TYPE' => $message_type
+      )
+    );
+
+    unset($_POST);
+
+    return;
+  }
   else if(in_array($_POST['pem_action'], array('add_ext','edit_general_info')))
   {
 
@@ -242,6 +258,14 @@ WHERE idx_extension = '.$current_extension_page_id.'
     else if ("add_ext" == $_POST['pem_action'])
     {
       check_user_activity();
+
+      if (!pem_can_create_extension($user['id']))
+      {
+        // the form is not displayed to this user: the request was forged
+        $logger->info('not allowed to create an extension in FILE = '.__FILE__.', LINE = '.__LINE__);
+        set_status_header(489);
+        exit();
+      }
 
       // Inserts the extension (need to be done before the other includes, to
       // retrieve the insert id
