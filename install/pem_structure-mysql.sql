@@ -151,7 +151,7 @@ CREATE TABLE IF NOT EXISTS `pem_links` (
 --
 
 CREATE TABLE IF NOT EXISTS `pem_rates` (
-  `idx_user` smallint(5) NOT NULL DEFAULT 0,
+  `idx_user` int(11) NOT NULL DEFAULT 0,
   `idx_extension` int(11) NOT NULL,
   `anonymous_id` varchar(45) NOT NULL,
   `rate` float(5,2) NOT NULL DEFAULT 0.00,
@@ -165,7 +165,7 @@ CREATE TABLE IF NOT EXISTS `pem_rates` (
 
 CREATE TABLE IF NOT EXISTS `pem_reviews` (
   `id_review` int(11) NOT NULL AUTO_INCREMENT,
-  `idx_user` smallint(5) unsigned NOT NULL,
+  `idx_user` int(11) NOT NULL,
   `anonymous_id` varchar(45) NOT NULL,
   `idx_extension` int(11) NOT NULL,
   `date` datetime NOT NULL DEFAULT '1970-01-01 00:00:00',
@@ -285,6 +285,7 @@ CREATE TABLE IF NOT EXISTS `pem_users` (
 CREATE TABLE IF NOT EXISTS `pem_versions` (
   `id_version` int(11) NOT NULL AUTO_INCREMENT,
   `version` varchar(10) NOT NULL DEFAULT '',
+  `state` enum('stable','beta') DEFAULT 'stable',
   PRIMARY KEY (`id_version`),
   KEY `version_only` (`version`)
 ) ENGINE=MyISAM;
