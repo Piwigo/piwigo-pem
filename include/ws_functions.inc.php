@@ -179,7 +179,7 @@ function pem_ws_add_methods($arr)
         'flags'=>WS_PARAM_OPTIONAL,
       ),
     ),
-    'Used by the "Detect Languages" button when creating/editing a revision. Provide either revision_id OR extension_id'
+    'Authors of the extension only. Used by the "Detect Languages" button when creating/editing a revision. Provide either revision_id OR extension_id'
   );
 
   $service->addMethod(
@@ -1322,7 +1322,7 @@ SELECT
 
 function ws_pem_revisions_get_language_info($params, &$service)
 {
-  global $conf, $logger;
+  global $conf, $logger, $user;
 
   if (isset($params['revision_id']) and !isset($params['extension_id']))
   {
@@ -1336,6 +1336,16 @@ function ws_pem_revisions_get_language_info($params, &$service)
     while ($row = pwg_db_fetch_assoc($result))
     {
       $revision = $row;
+    }
+
+    if (!isset($revision))
+    {
+      return new PwgError(404, 'This revision does not exist');
+    }
+
+    if (!is_admin() and !in_array($user['id'], get_extension_authors($revision['idx_extension'])))
+    {
+      return new PwgError(401, 'Access denied');
     }
 
     $archive_path = get_revision_src($revision['idx_extension'], $params['revision_id'], $revision['url']);
@@ -1363,6 +1373,12 @@ function ws_pem_revisions_get_language_info($params, &$service)
   }
   elseif (isset($params['extension_id']) and !isset($params['revision_id']))
   {
+    // the repository is cloned on the server: only for the authors
+    if (!is_admin() and !in_array($user['id'], get_extension_authors($params['extension_id'])))
+    {
+      return new PwgError(401, 'Access denied');
+    }
+
     //
     // what is the list of languages in SVN/Git
     //
