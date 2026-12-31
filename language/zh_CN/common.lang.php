@@ -329,3 +329,4 @@ $lang['This action cannot be performed at this time. Please contact an admin.'] 
 $lang['Name language'] = '名称语言';
 $lang['Please configure either SVN or git to be able to publish a revision'] = '需要配置 SVN 或 Git，才可以发布版本修订。';
 $lang['Relevance'] = '相关性';
+$lang['Before publishing, make sure your extension follows our rules:'] = '发布前，请确保您的扩展符合我们的规则：';
