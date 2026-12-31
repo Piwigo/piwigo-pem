@@ -81,7 +81,16 @@ $cwd = getcwd();
 
 $cookie_jar = tempnam("/tmp", "COOKIE");
 pem_login($cookie_jar);
+$pwg_token = pem_get_token($cookie_jar);
 // pem_session_status($cookie_jar);
+
+if (null === $pwg_token)
+{
+  chdir($tools_dir);
+  deltree($unzip_dir);
+  unlink($cookie_jar);
+  die('login failed on '.$conf['publish_url'].", nothing published\n");
+}
 
 $exts = array(
   'themes' => array(
@@ -126,7 +135,7 @@ foreach ($exts as $ext_type => $ext_list)
     echo '$archive_url = '.$archive_url."\n";
 
     echo $ext_type.' #'.$eid.' ('.$ext_dir.') being published...';
-    publish_revision(
+    $is_published = publish_revision(
       $cookie_jar,
       $eid,
       $archive_url,
@@ -134,7 +143,7 @@ foreach ($exts as $ext_type => $ext_list)
       null,
       $language_ids
     );
-    echo " done!\n";
+    echo $is_published ? " done!\n" : " FAILED!\n";
   }
   chdir($cwd);
 }
@@ -173,13 +182,13 @@ foreach ($piwigo_languages_published as $eid => $language_code)
   echo '$archive_url = '.$archive_url."\n";
 
   echo $ext_type.' #'.$eid.' ('.$language_code.') being published...';
-  publish_revision(
+  $is_published = publish_revision(
     $cookie_jar,
     $eid,
     $archive_url,
     $opt['release_name']
   );
-  echo " done!\n";
+  echo $is_published ? " done!\n" : " FAILED!\n";
 }
 
 chdir($tools_dir);
@@ -209,6 +218,35 @@ function pem_login($cookie_jar)
 
 }
 
+/**
+ * returns the pwg_token of the session, null if the user is not logged in
+ */
+function pem_get_token($cookie_jar)
+{
+  global $conf;
+
+  $url = $conf['publish_url'].'/ws.php?method=pwg.session.getStatus&format=json';
+
+  $ch = curl_init();
+  curl_setopt($ch, CURLOPT_URL, $url);
+  curl_setopt($ch, CURLOPT_COOKIEJAR, $cookie_jar);
+  curl_setopt($ch, CURLOPT_COOKIEFILE,  $cookie_jar);
+  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+
+  $status = json_decode((string)curl_exec($ch), true);
+
+  //close connection
+  curl_close($ch);
+
+  // a guest has a token too
+  if ('guest' == ($status['result']['username'] ?? 'guest'))
+  {
+    return null;
+  }
+
+  return $status['result']['pwg_token'] ?? null;
+}
+
 function pem_session_status($cookie_jar)
 {
   global $conf;
@@ -230,12 +268,13 @@ function pem_session_status($cookie_jar)
 
 function publish_revision($cookie_jar, $eid, $file_url, $release_name, $desc_extra=null, $language_ids=null)
 {
-  global $conf, $opt;
+  global $conf, $opt, $pwg_token;
 
   $url = $conf['publish_url'].'/index.php?eid='.$eid;
 
   $postfields = array(
     'pem_action' => 'add_revision',
+    'pwg_token' => $pwg_token,
     'revision_version' => $release_name,
     'file_type' => 'url',
     'download_url' => $file_url,
@@ -275,8 +314,24 @@ function publish_revision($cookie_jar, $eid, $file_url, $release_name, $desc_ext
   $result = curl_exec($ch);
   // echo $result; exit();
 
+  $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
   //close connection
   curl_close($ch);
+
+  // an error in the form is displayed in the page, with an HTTP code 200
+  if (200 == $http_code and preg_match('/class="alert alert-success/', $result))
+  {
+    return true;
+  }
+
+  echo ' [HTTP '.$http_code.']';
+  if (preg_match('/class="alert alert-danger[^>]*>(.*?)<\/div>/s', (string)$result, $matches))
+  {
+    echo ' '.trim(strip_tags($matches[1]));
+  }
+
+  return false;
 }
 
 function get_new_languages($eid)
