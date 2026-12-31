@@ -85,15 +85,10 @@ pem_login($cookie_jar);
 
 $exts = array(
   'themes' => array(
-    'elegant' => 685,
-    'smartpocket' => 599,
     'modus' => 728,
   ),  
   'plugins' => array(
-    'AdminTools' => 720,
-    'language_switch' => 123,
     'LocalFilesEditor' => 144,
-    'TakeATour' => 776,
   ),  
 );
 $exts = array(); // TODO comment if you want to publish themes/plugins
