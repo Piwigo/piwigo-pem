@@ -18,7 +18,10 @@
 // | USA.                                                                  |
 // +-----------------------------------------------------------------------+
 
-// php publish_embedded_extensions.php --version_id=86 --release_name=14.4.0
+// php publish_embedded_extensions.php --version_id=86 --release_name=14.4.0 --themes --plugins --languages
+//
+// --themes, --plugins, --languages: what to publish, at least one is required
+// --dry-run: download the release, check the login and display what would be published
 
 if (php_sapi_name() != 'cli')
 {
@@ -39,7 +42,7 @@ $pem_ext_languages = query2array($query, 'code', 'id_language');
 // $conf['publish_username'] = '';
 // $conf['publish_password'] = '';
 
-$opt = getopt('', array('version_id:', 'release_name:'));
+$opt = getopt('', array('version_id:', 'release_name:', 'themes', 'plugins', 'languages', 'dry-run'));
 
 $mandatory_fields = array('version_id', 'release_name');
 foreach ($mandatory_fields as $field)
@@ -49,6 +52,13 @@ foreach ($mandatory_fields as $field)
     die('missing --'.$field."\n");
   }
 }
+
+if (!isset($opt['themes']) and !isset($opt['plugins']) and !isset($opt['languages']))
+{
+  die("nothing to publish, use at least one of --themes, --plugins, --languages\n");
+}
+
+$dry_run = isset($opt['dry-run']);
 
 // check release_name
 if (!preg_match('/^\d+\.\d+\.\d+$/', $opt['release_name']))
@@ -100,10 +110,14 @@ $exts = array(
     'LocalFilesEditor' => 144,
   ),  
 );
-$exts = array(); // TODO comment if you want to publish themes/plugins
 
 foreach ($exts as $ext_type => $ext_list)
 {
+  if (!isset($opt[$ext_type]))
+  {
+    continue;
+  }
+
   chdir('piwigo/'.$ext_type);
   foreach ($ext_list as $ext_dir => $eid)
   {
@@ -126,6 +140,12 @@ foreach ($exts as $ext_type => $ext_list)
       }
     }
     // print_r($language_ids);exit();
+
+    if ($dry_run)
+    {
+      echo '[dry-run] '.$ext_type.' #'.$eid.' ('.$ext_dir.') would be published, with '.count($language_ids)." languages\n";
+      continue;
+    }
 
     $zip_name = $ext_dir.'_'.$opt['release_name'].'.zip';
     exec('zip -r '.$zip_name.' '.$ext_dir);
@@ -162,7 +182,11 @@ SELECT
     AND archive_root_dir REGEXP \'^[a-z]{2,3}_[a-z]{2}$\'
 ;';
 $piwigo_languages_published = query2array($query, 'id_extension', 'archive_root_dir');
-$piwigo_languages_published = array(); // TODO to comment if you want to publish languages
+
+if (!isset($opt['languages']))
+{
+  $piwigo_languages_published = array();
+}
 
 $ext_type = 'language';
 
@@ -171,6 +195,12 @@ foreach ($piwigo_languages_published as $eid => $language_code)
   if (!is_dir($language_code))
   { 
     echo $language_code.' is not in the filesystem'."\n";
+    continue;
+  }
+
+  if ($dry_run)
+  {
+    echo '[dry-run] '.$ext_type.' #'.$eid.' ('.$language_code.") would be published\n";
     continue;
   }
 
