@@ -223,6 +223,11 @@ function pem_load_content(){
     //uid is extension ID so display account
     include(PEM_PATH . '/include/account.inc.php');
   }
+  else if (isset($_GET['timeline']))
+  {
+    //latest releases of all categories
+    include(PEM_PATH . '/include/timeline.inc.php');
+  }
   else
   {
     if (count($_GET) > 0)

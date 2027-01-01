@@ -30,6 +30,36 @@ function pem_clean_name($text)
 }
 
 /**
+ * returns the first useful line of a description, to display it on a single line.
+ * It is not HTML: it must be escaped in the template.
+ */
+function pem_get_summary($text)
+{
+  $summary = '';
+
+  foreach (explode("\n", (string)$text) as $line)
+  {
+    // without the bullet of a list or the mark of a title, but keep "#123"
+    $line = trim(preg_replace('/^(?:[\s*>-]|•|#+\s)+/', '', $line));
+
+    if ('' === $line)
+    {
+      continue;
+    }
+
+    $summary = $line;
+
+    // a line like "Changes:" only introduces the next one
+    if (':' != substr($line, -1))
+    {
+      break;
+    }
+  }
+
+  return $summary;
+}
+
+/**
  * cleans the texts of the submitted form, before saving them
  */
 function pem_clean_post()

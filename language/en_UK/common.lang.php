@@ -334,5 +334,12 @@ $lang['Name language'] = 'Name language';
 $lang['Name'] = 'Name';
 $lang['Please configure either SVN or git to be able to publish a revision'] = 'Please configure either SVN or git to be able to publish a revision';
 $lang['Before publishing, make sure your extension follows our rules:'] = 'Before publishing, make sure your extension follows our rules:';
+$lang['New releases'] = 'New releases';
+$lang['Latest releases'] = 'Latest releases';
+$lang['Older releases'] = 'Older releases';
+$lang['No release found'] = 'No release found';
+$lang['%d revisions'] = '%d revisions';
+$lang['New'] = 'New';
+$lang['Compatible with Piwigo'] = 'Compatible with Piwigo';
 
 //

@@ -16,6 +16,9 @@
 
     <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
       <ul class="navbar-nav">
+        <li class="nav-item active fw-bold">
+          <a class="nav-link" href="{$PEM_ROOT_URL}index.php?timeline"><i class="icon-clock"></i>{'New releases'|translate}</a>
+        </li>
 {foreach from=$CATEGORIES_INFO item=category}
         <li class="nav-item active fw-bold">
           <a class="nav-link" href="{$PEM_ROOT_URL}index.php?cid={$category.cid}&page=1"><i class="{$category.icon_class}"></i>{$category.plural_name}</a>
