@@ -177,6 +177,7 @@ function pem_load_header()
       'URL' => pem_get_page_urls(),
       'PEM_DOMAIN_PREFIX' => $page['porg_domain_prefix'],
       'PWG_TOKEN' => get_pwg_token(),
+      'MAIN_CSS_DATE' => date('YmdHis', filemtime(PEM_PATH.'styles/css/main.css')),
     )
   );
 }

@@ -841,7 +841,7 @@ Other
 }
 
 .container {
-  width: 1170px;
+  max-width: 1170px;
 }
 
 .icon-star,
@@ -877,3 +877,149 @@ Other
   cursor:pointer;
 }
 
+
+/******
+Small screens: here, and not in the CSS of each page, to have the same rules
+everywhere
+******/
+@media (max-width: 767px) {
+  h1,
+  #homeHeader h1{
+    font-size:34px;
+    line-height:1.2;
+  }
+
+  h2,
+  h3{
+    font-size:28px;
+  }
+
+  /* home */
+  #homeHeader .row > .col-6{
+    width:100%;
+  }
+
+  #homeHeader .vertical-align{
+    position:static;
+    transform:none;
+  }
+
+  #homeHeader .row > .col-6 > img{
+    display:none;
+  }
+
+  #homeSections .row > h2.col-10{
+    flex:1;
+    width:auto;
+  }
+
+  #homeSections .row > .col-2.text-end{
+    width:auto;
+  }
+
+  #homeSections .col-2.text-end .btn{
+    white-space:nowrap;
+  }
+
+  /* list of extensions */
+  #list_view .spotlighted .col-2{
+    display:none;
+  }
+
+  #list_view .content_header,
+  #list_view .filter_section{
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  #list_view .filter_section{
+    justify-content:flex-start;
+    align-items:center;
+  }
+
+  #list_view .filter_section .filter_tab{
+    margin-left:0!important;
+  }
+
+  #list_view .filter_section label{
+    display:none;
+  }
+
+  #list_view .filter_section select{
+    flex:1;
+    width:auto;
+  }
+
+  #list_view .cid-search-form{
+    width:100%;
+  }
+
+  #list_view .cid-search-form input{
+    width:100%;
+    max-width:none;
+    margin-left:0;
+  }
+
+  #list_view .cid-search-form i{
+    margin-left:10px;
+  }
+
+  #list_view .extension_info{
+    width:100%;
+  }
+
+  /* invisible, but the page would be wider than the screen */
+  #list_view .pem-tooltiptext{
+    display:none;
+  }
+
+  #list_view .extension_description_container{
+    margin-top:10px;
+    padding-left:0;
+  }
+
+  #list_view .extension_info .card-body > .col{
+    flex:0 0 100%;
+    width:100%;
+  }
+
+  #list_view .extension_info .card-body > .extension_image_container{
+    flex-basis:33%;
+    width:33%;
+  }
+
+  #list_view .extension_info .card-body > .extension_image_container + .col{
+    flex-basis:67%;
+    width:67%;
+  }
+
+  /* extension */
+  .changelogRevisionContent > .d-flex{
+    flex-wrap:wrap;
+  }
+
+  /* account */
+  #profile .row > .col-6{
+    width:100%;
+    border:0;
+  }
+
+  #profile .row > .col-6 h3{
+    position:static;
+    max-width:100%;
+  }
+
+  #profile .border-right:before,
+  #profile .border-right:after{
+    display:none;
+  }
+
+  #profile table{
+    display:block;
+    overflow-x:auto;
+  }
+
+  #profile table .badge{
+    white-space:nowrap;
+  }
+}

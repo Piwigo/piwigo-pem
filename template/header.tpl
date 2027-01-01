@@ -30,7 +30,7 @@
     <link rel="stylesheet" type="text/css" href="{$PEM_ROOT_URL_PLUGINS}vendor/css/selectize.clear.css">
 
     {* Main CSS & JS file, common to all tpls *}
-    <link rel="stylesheet" type="text/css" href="{$PEM_ROOT_URL_PLUGINS}styles/css/main.css">
+    <link rel="stylesheet" type="text/css" href="{$PEM_ROOT_URL_PLUGINS}styles/css/main.css?{$MAIN_CSS_DATE}">
     <script src="{$PEM_ROOT_URL_PLUGINS}template/js/main.js" require="jquery"></script>
 
     {* Footer CSS *}
